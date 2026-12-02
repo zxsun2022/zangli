@@ -212,6 +212,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .primary-button { background: var(--red); border-color: var(--red); color: #fff; }
 .primary-button:hover { background: var(--red-dark); border-color: var(--red-dark); }
 :root[data-theme='dark'] .primary-button { color: #1d1210; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .primary-button { color: #1d1210; } }
 .secondary-button:active, .primary-button:active { transform: scale(.98); }
 .link-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -393,6 +394,7 @@ main { padding: 8px 0 24px; }
 .picker-cell[aria-pressed='true'] { background: var(--red); color: #fff; font-weight: 600; }
 .picker-cell[aria-pressed='true']:hover { background: var(--red-dark); }
 :root[data-theme='dark'] .picker-cell[aria-pressed='true'] { color: #1d1210; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .picker-cell[aria-pressed='true'] { color: #1d1210; } }
 .picker-cell:disabled { color: var(--ink-faint); cursor: default; }
 /* 与月历一致：红点标出今天所在的年、月。 */
 .picker-cell.is-today::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--red); }
@@ -456,6 +458,7 @@ main { padding: 8px 0 24px; }
 .calendar-table td.today .day-number { background: var(--red); color: #fff; }
 .calendar-table td.today .lunar-date { color: var(--red); }
 :root[data-theme='dark'] .calendar-table td.today .day-number { color: #1d1210; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .calendar-table td.today .day-number { color: #1d1210; } }
 .lunar-date { position: absolute; top: 12px; right: 10px; color: var(--ink-soft); font-size: .76rem; line-height: 1.3; }
 .month-start .lunar-date { color: var(--red); font-weight: 700; }
 .cell-meta {

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ASSET_VERSION } = require('./release-config');
+const { ASSET_VERSION, icsSequence } = require('./release-config');
 
 const sourceRoot = path.resolve(__dirname, '..');
 const outputRoot = process.argv[2] ? path.resolve(process.argv[2]) : sourceRoot;
@@ -30,9 +30,8 @@ const events = vm.runInContext(`(function () {
 	return output;
 })()`, context);
 
-const [versionDate, versionRevision = '1'] = ASSET_VERSION.split('-');
-const dtstamp = `${versionDate}T000000Z`;
-const sequence = Math.max(0, Number(versionRevision) || 0);
+const dtstamp = `${ASSET_VERSION.split('-')[0]}T000000Z`;
+const sequence = icsSequence();
 
 const pad = value => String(value).padStart(2, '0');
 const dateKey = event => `${event.year}${pad(event.month)}${pad(event.day)}`;

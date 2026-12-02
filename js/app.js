@@ -958,18 +958,14 @@ function switchLanguage(value) {
 
 function applyTheme(theme = state.theme) {
 	state.theme = theme;
-	const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
-	const dark = theme === 'dark' || (theme === 'system' && systemDark);
-	if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-	else delete document.documentElement.dataset.theme;
+	// 偏好（含“跟随系统”）存在 state.theme；data-theme 始终写当前生效的深浅色，所有深色规则只需一套选择器。
+	const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+	document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 	$('themeButton').setAttribute('aria-label', msg(dark ? 'themeLight' : 'themeDark'));
 }
 
 function toggleTheme() {
-	const currentlyDark = document.documentElement.dataset.theme
-		? document.documentElement.dataset.theme === 'dark'
-		: matchMedia('(prefers-color-scheme: dark)').matches;
-	const next = currentlyDark ? 'light' : 'dark';
+	const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
 	writeStorage('zangli-theme', next); applyTheme(next);
 }
 
@@ -1047,15 +1043,59 @@ function handleDocumentKeydown(event) {
 function handleHistory() {
 	const routeDate = parseRouteDate();
 	if (isSupportedDate(routeDate)) { renderApp(routeDate); openDetail(routeDate); return; }
-	if (/\/date\//.test(location.pathname)) { history.replaceState({}, '', basePath); showToast(msg('outOfRangeNotice')); }
+	rejectOutOfRangeRoute();
 	closeDetail(false); renderApp(parseHashDate() || getToday());
 }
 
+// 跨午夜刷新：月历原本停在“今天”所在月份时跟着换到新的今天，否则保留用户正在看的月份；已展开的反查按新的藏历年重新列出。
 function checkDayRollover() {
 	if (document.visibilityState === 'hidden') return;
-	if (formatDate(clampDate(getToday())) === state.renderedToday) return;
-	const current = createLocalDate(Number($('year').value), Number($('month').value), 1) || getToday();
+	const today = clampDate(getToday());
+	if (formatDate(today) === state.renderedToday) return;
+	const previousMonth = state.renderedToday.slice(0, 7);
+	const shownMonth = `${$('year').value}-${String($('month').value).padStart(2, '0')}`;
+	const current = shownMonth === previousMonth ? today : (createLocalDate(Number($('year').value), Number($('month').value), 1) || today);
+	const focus = captureRerenderedFocus();
 	renderApp(current);
+	if (!$('reversePanel').hidden) renderReverseResults();
+	restoreRerenderedFocus(focus);
+}
+
+// 重绘会替换月历格、下一殊胜日和已展开列表里的按钮；焦点原在这些位置时记下日期，重绘后放回对应元素。
+const RERENDERED_LISTS = '#nextSpecialDay, #annualList, #reverseResults';
+
+function captureRerenderedFocus() {
+	const active = document.activeElement;
+	if (!active || active === document.body) return null;
+	const cell = active.closest('.calendar-table td[data-date]');
+	if (cell) return { grid: true, date: cell.dataset.date };
+	const list = active.closest(RERENDERED_LISTS);
+	return list ? { list: list.id, date: active.closest('[data-open-date]')?.dataset.openDate || '' } : null;
+}
+
+function restoreRerenderedFocus(saved) {
+	// 焦点原本在月历和列表之外时元素没有被替换，保持原位。
+	if (!saved || (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected)) return;
+	if (saved.grid) {
+		// 原日期仍在显示的月份就回到原格；已自动翻月则回到新月份的可聚焦格。
+		const cell = calendarCell(parseDataDate(saved.date)) || document.querySelector('.calendar-table td[tabindex="0"]');
+		if (!cell) return;
+		state.focusDate = parseDataDate(cell.dataset.date);
+		setRovingCell(cell);
+		cell.focus();
+		return;
+	}
+	const list = $(saved.list);
+	const target = (saved.date && list.querySelector(`[data-open-date="${saved.date}"]`)) || list.querySelector('button, a[href]');
+	target?.focus();
+}
+
+// 越界的 /date/ 链接回到同语言入口并提示；返回 true 表示已处理。
+function rejectOutOfRangeRoute() {
+	if (!/\/date\//.test(location.pathname) || isSupportedDate(parseRouteDate())) return false;
+	history.replaceState({}, '', basePath + location.hash);
+	showToast(msg('outOfRangeNotice'));
+	return true;
 }
 
 function initSettings() {
@@ -1064,6 +1104,7 @@ function initSettings() {
 	$('installDialog').addEventListener('click', event => { if (isBackdropClick($('installDialog'), event)) $('installDialog').close(); });
 	document.querySelectorAll('input[name="dateBasis"]').forEach(input => input.addEventListener('change', () => {
 		state.basis = input.value; writeStorage('zangli-date-basis', state.basis); renderApp(getToday());
+		if (!$('reversePanel').hidden) renderReverseResults();
 	}));
 }
 
@@ -1159,12 +1200,14 @@ function initApp() {
 	document.addEventListener('keydown', handleDocumentKeydown);
 	document.addEventListener('visibilitychange', checkDayRollover);
 	window.addEventListener('focus', checkDayRollover);
+	// 页面一直在前台时没有可见性或焦点事件，每分钟比对一次日期。
+	setInterval(checkDayRollover, 60 * 1000);
 	window.addEventListener('popstate', handleHistory);
 	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.theme === 'system') applyTheme('system'); });
-	initSettings(); initPwa(); initPeriodPicker(); renderApp();
+	// 先处理越界路由再首次渲染，否则月历会按越界日期夹到 1951 或 2051 年。
+	initSettings(); initPwa(); initPeriodPicker(); rejectOutOfRangeRoute(); renderApp();
 	const routeDate = parseRouteDate();
 	if (isSupportedDate(routeDate)) openDetail(routeDate);
-	else if (/\/date\//.test(location.pathname)) { history.replaceState({}, '', basePath); showToast(msg('outOfRangeNotice')); }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp, { once:true }); else initApp();

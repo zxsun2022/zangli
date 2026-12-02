@@ -2,7 +2,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ASSET_VERSION } = require('./release-config');
+const { ASSET_VERSION, icsSequence } = require('./release-config');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -293,7 +293,9 @@ assert.ok(!tw.trans('设备本地日期 · 查询无效字符串').includes('und
 	const eclipseEvents = unfoldedIcs.split('BEGIN:VEVENT').slice(1).filter(block => /(日|月)(全|偏|环|半影|混合)?食/.test(block));
 	assert.equal(eclipseEvents.length, 24, '2026–2030 subscription should contain all 24 eclipses');
 	assert.ok(eclipseEvents.every(block => /SUMMARY:.*(日|月)(全|偏|环|半影|混合)?食/.test(block)), 'Every eclipse in the subscription ICS must appear in SUMMARY and VALARM');
-	assert.ok(unfoldedIcs.includes(`DTSTAMP:${ASSET_VERSION.split('-')[0]}T000000Z`) && unfoldedIcs.includes('SEQUENCE:'), 'Subscription ICS should derive deterministic DTSTAMP and SEQUENCE from ASSET_VERSION');
+	assert.ok(unfoldedIcs.includes(`DTSTAMP:${ASSET_VERSION.split('-')[0]}T000000Z`) && unfoldedIcs.includes(`SEQUENCE:${icsSequence()}`), 'Subscription ICS should derive deterministic DTSTAMP and SEQUENCE from ASSET_VERSION');
+	assert.ok(icsSequence('20261202-1') > icsSequence('20261201-2'), 'SEQUENCE must not go back when the release date advances and the revision resets');
+	assert.ok(icsSequence('20270101-1') > icsSequence('20261231-99') && icsSequence('20261201-2') > icsSequence('20261201-1'), 'SEQUENCE must increase across years and revisions');
 	assert.ok(unfoldedIcs.includes('火马年 · 正月（神变月）十五'), 'Subscription ICS should format Tibetan dates with traditional month and day names');
 }
 for (const iconFile of ['icons/seal.svg', 'icons/seal-192.png', 'icons/seal-512.png', 'icons/seal-maskable-192.png', 'icons/seal-maskable-512.png', 'icons/og-card.png', 'apple-touch-icon.png', 'favicon.ico']) {
@@ -310,8 +312,13 @@ for (const pageFile of ['index.html', 'tw/index.html', 'en/index.html', 'bo/inde
 	assert.ok(html.includes(`/icons/seal.svg?v=${ASSET_VERSION}`) && html.includes('type="image/svg+xml"'), `${pageFile} should use the versioned SVG seal mark and favicon`);
 }
 assert.ok(read('index.html').includes('https://github.com/zxsun2022/zangli') && read('index.html').includes('stonelf/zangli'), 'About panel should link the active repository while crediting the original project');
-assert.ok(read('tw/index.html').includes('<noscript><p class="noscript">此日曆需要啟用 JavaScript 才能查詢。 <a href="/tw/2026/">2026 藏曆對照表</a>'), 'Public home pages should link the static year table inside noscript');
+assert.ok(read('tw/index.html').includes(`<noscript><p class="noscript">此日曆需要啟用 JavaScript 才能查詢。 <a href="/tw/${ASSET_VERSION.slice(0, 4)}/">${ASSET_VERSION.slice(0, 4)} 藏曆對照表</a>`), 'Public home pages should link the static year table inside noscript');
 assert.ok(!read('sw.js').includes('zangli-special-days.ics'), 'Service worker install shell should not precache the 125KB calendar subscription file');
+{
+	const csp = read('_headers').match(/Content-Security-Policy: (.*)/)[1].trim();
+	assert.ok(nginx.includes(`Content-Security-Policy "${csp}"`) && apache.includes(`Content-Security-Policy "${csp}"`), 'Nginx and Apache must send the same CSP as _headers');
+	assert.ok(!/Cache-Control "public[^"]*" always/.test(nginx), 'Nginx long-lived Cache-Control must not use always, or 404s get cached');
+}
 assert.ok(nginx.includes('location = /sw.js') && nginx.includes('no-cache') && apache.includes('<Files "sw.js">'), 'Self-hosted Nginx and Apache configs must not cache sw.js as immutable');
 assert.ok(!/<script(?![^>]*src=)|<style/i.test(read('zh-tw/index.html')), 'Legacy /zh-tw/ fallback HTML must not use inline script or style blocked by CSP');
 {
