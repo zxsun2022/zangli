@@ -1,4 +1,5 @@
 // 只把站点文件复制到发布目录（默认 dist/）。仓库里的文档、脚本、测试和服务器配置示例不发布。
+// `/zh-tw/` 不复制到 dist/，由托管平台 `_redirects`、Nginx 或 Apache 直接返回服务端 301。
 // 托管平台设置：构建命令 `npm run build`，发布目录 `dist`。
 const fs = require('fs');
 const path = require('path');
@@ -8,11 +9,10 @@ const { generateYearData } = require('./generate-year-data');
 const root = path.resolve(__dirname, '..');
 const output = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'dist');
 const publicEntries = [
-	'index.html', '404.html', 'tw', 'en', 'bo', 'widget', 'zh-tw',
-	'css', 'js', 'calendar', 'zangli.js', 'eclipse.js', 'sw.js',
+	'index.html', '404.html', 'tw', 'en', 'bo', 'widget',
+	'icons', 'css', 'js', 'calendar', 'zangli.js', 'eclipse.js', 'sw.js',
 	'manifest.json', 'robots.txt', 'llms.txt', 'sitemap.xml', '_headers', '_redirects',
-	'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png',
-	'logo-192x192-circle.png', 'logo-250x250-circle.png', 'logo-512x512-circle.png'
+	'favicon.ico', 'apple-touch-icon.png'
 ];
 
 fs.rmSync(output, { recursive: true, force: true });

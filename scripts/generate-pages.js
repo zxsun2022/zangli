@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const { ASSET_VERSION } = require('./release-config');
+const { renderBrand, renderFavicons } = require('./brand');
+const { ASSET_VERSION, YEAR_PAGES_LASTMOD } = require('./release-config');
 const { analyticsNote } = require('./analytics-note');
 // 页脚年份取自发布版本，不读系统时钟：否则跨年后重新生成的页面会与已提交的生成物不一致。
 const RELEASE_YEAR = ASSET_VERSION.slice(0, 4);
@@ -67,13 +68,13 @@ function renderNotFound(locale, s) {
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 	<meta name="robots" content="noindex, follow">
 	<meta name="theme-color" content="#8f2f2c">
-	<link rel="icon" href="/favicon.ico">
+	${renderFavicons()}
 	<title>${text.title} · ${s.name}</title>
 	<link rel="stylesheet" href="/css/style.css?v=${ASSET_VERSION}">
 </head>
 <body>
 	<div class="site-shell">
-		<header class="site-header"><a class="brand" href="${prefix}" aria-label="${s.name}"><span class="brand-mark" aria-hidden="true">ལོ</span><strong>${s.name}</strong>${s.boBeta}</a></header>
+		<header class="site-header">${renderBrand(prefix, s.name, s.boBeta)}</header>
 		<main class="not-found"><h1>${text.title}</h1><p>${text.text}</p><a class="primary-button" href="${prefix}">${text.home}</a>${otherLanguages}</main>
 	</div>
 </body></html>
@@ -144,9 +145,9 @@ function render(locale, s) {
 	<meta name="robots" content="${s.robots || 'index, follow'}">
 	<meta name="theme-color" content="#8f2f2c">
 	<link rel="canonical" href="https://zangli.org${prefix}">
-	<meta property="og:title" content="${s.title}"><meta property="og:description" content="${s.description}"><meta property="og:type" content="website"><meta property="og:url" content="https://zangli.org${prefix}"><meta property="og:image" content="https://zangli.org/logo-512x512-circle.png"><meta property="og:locale" content="${s.locale}">
-	<meta name="twitter:card" content="summary"><meta name="twitter:title" content="${s.title}"><meta name="twitter:description" content="${s.description}"><meta name="twitter:image" content="https://zangli.org/logo-512x512-circle.png">
-	<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="${prefix}manifest.json?v=${ASSET_VERSION}">
+	<meta property="og:title" content="${s.title}"><meta property="og:description" content="${s.description}"><meta property="og:type" content="website"><meta property="og:site_name" content="${s.name}"><meta property="og:url" content="https://zangli.org${prefix}"><meta property="og:image" content="https://zangli.org/icons/og-card.png?v=${ASSET_VERSION}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="${s.locale}">
+	<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${s.title}"><meta name="twitter:description" content="${s.description}"><meta name="twitter:image" content="https://zangli.org/icons/og-card.png?v=${ASSET_VERSION}">
+	${renderFavicons()}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${ASSET_VERSION}"><link rel="manifest" href="${prefix}manifest.json?v=${ASSET_VERSION}">
 	<title>${s.title}</title>
 	<link rel="alternate" hreflang="zh-CN" href="https://zangli.org/"><link rel="alternate" hreflang="zh-TW" href="https://zangli.org/tw/"><link rel="alternate" hreflang="en" href="https://zangli.org/en/"><link rel="alternate" hreflang="x-default" href="https://zangli.org/en/">
 	<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"${s.name}","url":"https://zangli.org${prefix}","description":"${s.description}","applicationCategory":"Calendar","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"${s.lang}"}</script>
@@ -158,16 +159,16 @@ function render(locale, s) {
 <body>
 	<a class="skip-link" href="#calendarWorkspace">${a.skip}</a>
 	<div class="site-shell">
-		<header class="site-header"><a class="brand" href="${prefix}" aria-label="${s.name}"><span class="brand-mark" aria-hidden="true">ལོ</span><strong>${s.name}</strong>${s.boBeta}</a><div class="header-actions"><span id="basisLabel" class="header-basis-status" aria-live="polite">—</span><button id="settingsButton" class="icon-button settings-button" type="button" aria-label="${s.settings}" title="${s.settings}">${icons.settings}</button><label class="sr-only" for="languageSelect">${a.language}</label><select id="languageSelect" class="quiet-select">${languageOptions}</select><button id="themeButton" class="icon-button" type="button" aria-label="${a.theme}">${icons.theme}</button></div></header>
+		<header class="site-header">${renderBrand(prefix, s.name, s.boBeta)}<div class="header-actions"><span id="basisLabel" class="header-basis-status" aria-live="polite">—</span><button id="settingsButton" class="icon-button settings-button" type="button" aria-label="${s.settings}" title="${s.settings}">${icons.settings}</button><label class="sr-only" for="languageSelect">${a.language}</label><select id="languageSelect" class="quiet-select">${languageOptions}</select><button id="themeButton" class="icon-button" type="button" aria-label="${a.theme}">${icons.theme}</button></div></header>
 		<main>
 			<section class="hero" aria-labelledby="pageTitle"><h1 id="pageTitle" class="sr-only">${s.title}</h1><div id="selectedDay" class="today-card"><div id="selectedDayContent" aria-live="polite"></div></div><article id="nextSpecialDay" class="next-card" aria-live="polite"><p class="section-kicker">${s.next}</p><div class="skeleton-line"></div></article></section>
 			<section id="calendarWorkspace" class="calendar-workspace" aria-labelledby="monthTitle"><div class="calendar-toolbar"><h2 class="period-heading"><button id="periodButton" class="period-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="periodPicker" title="${a.picker}"><span id="monthTitle">—</span>${icons.down}</button></h2><select id="year" hidden aria-label="${a.year}"></select><select id="month" hidden aria-label="${a.month}"></select><div class="period-controls"><button id="prevYearButton" class="step-button year-step" type="button" aria-label="${s.prevYear}" title="${s.prevYear}">${icons.doubleLeft}</button><button id="prevMonthButton" class="step-button" type="button" aria-label="${s.prevMonth}" title="${s.prevMonth}">${icons.left}</button><button id="todayButton" class="today-button" type="button">${s.today}</button><button id="nextMonthButton" class="step-button" type="button" aria-label="${s.nextMonth}" title="${s.nextMonth}">${icons.right}</button><button id="nextYearButton" class="step-button year-step" type="button" aria-label="${s.nextYear}" title="${s.nextYear}">${icons.doubleRight}</button></div></div><div class="calendar-scroll"><table class="calendar-table" role="grid" aria-labelledby="monthTitle"><thead><tr>${s.week.map(day => `<th scope="col">${day}</th>`).join('')}</tr></thead><tbody></tbody></table></div><p class="calendar-legend"><span><i class="legend-dot festival-dot"></i>${s.festival}</span><span><i class="legend-dot multiplier-dot"></i>${s.multiplier}</span><span><i class="legend-dot eclipse-dot"></i>${s.eclipse}</span><span><i class="legend-dot haircut-marker"></i>${s.haircut}</span></p></section>
 			<section class="tools" aria-label="${a.tools}"><div class="tool-tabs"><button class="tool-tab" id="annualTab" type="button" aria-expanded="false" aria-controls="annualPanel" data-panel="annualPanel">${s.annual}</button><button class="tool-tab" id="reverseTab" type="button" aria-expanded="false" aria-controls="reversePanel" data-panel="reversePanel">${s.reverse}</button><button class="tool-tab" id="aboutTab" type="button" aria-expanded="false" aria-controls="aboutPanel" data-panel="aboutPanel">${s.about}</button></div>
 				<div id="annualPanel" class="tool-panel" role="region" aria-labelledby="annualTab" hidden><div class="panel-toolbar"><div class="year-stepper"><button id="annualPrevYear" class="step-button" type="button" aria-label="${s.prevYear}" title="${s.prevYear}">${icons.left}</button><strong id="annualYear" aria-live="polite">—</strong><button id="annualNextYear" class="step-button" type="button" aria-label="${s.nextYear}" title="${s.nextYear}">${icons.right}</button></div><label class="check-field"><input id="annualRoutine" type="checkbox"><span>${s.includeRoutine}</span></label><details class="calendar-menu"><summary class="secondary-button">${s.addToCalendar}</summary><div class="calendar-menu-items"><a href="webcal://zangli.org/calendar/zangli-special-days.ics">${s.subscribe}</a><button id="exportYearButton" type="button">${s.export}</button></div></details></div><ol id="annualList" class="event-list"></ol>${locale === 'bo' ? '' : `<p class="annual-table-link"><a id="annualTableLink" href="${prefix}${RELEASE_YEAR}/">${yearTableLabels[locale](RELEASE_YEAR)}</a></p>`}</div>
 				<div id="reversePanel" class="tool-panel" role="region" aria-labelledby="reverseTab" hidden><form id="reverseForm" class="reverse-form"><label>${s.lunarMonth}<select id="reverseMonth">${monthOptions}</select></label><label>${s.lunarDay}<select id="reverseDay">${dayOptions}</select></label></form><ol id="reverseResults" class="event-list reverse-results" aria-live="polite"></ol></div>
-				<div id="aboutPanel" class="tool-panel" role="region" aria-labelledby="aboutTab" hidden><h2>${s.sourceTitle}</h2><dl class="about-list">${s.aboutItems.map(([term, text], index) => `<div><dt>${term}</dt><dd>${text}${index === 1 ? ` <button class="link-button" type="button" data-open-settings>${s.changeBasis}</button>` : ''}</dd></div>`).join('')}</dl><p class="source-links"><a href="https://github.com/stonelf/zangli" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://eclipse.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Eclipse Web Site</a></p></div>
+				<div id="aboutPanel" class="tool-panel" role="region" aria-labelledby="aboutTab" hidden><h2>${s.sourceTitle}</h2><dl class="about-list">${s.aboutItems.map(([term, text], index) => `<div><dt>${term}</dt><dd>${text}${index === 1 ? ` <button class="link-button" type="button" data-open-settings>${s.changeBasis}</button>` : ''}</dd></div>`).join('')}</dl><p class="source-links"><a href="https://github.com/zxsun2022/zangli" target="_blank" rel="noopener noreferrer">GitHub</a> (${locale === 'zh-cn' || locale === 'tw' ? '源自 ' : 'forked from '}<a href="https://github.com/stonelf/zangli" target="_blank" rel="noopener noreferrer">stonelf/zangli</a>) · <a href="https://eclipse.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Eclipse Web Site</a></p></div>
 			</section>
-			<noscript><p class="noscript">${s.noscript}</p></noscript>
+			<noscript><p class="noscript">${s.noscript}${locale === 'bo' ? '' : ` <a href="${prefix}${RELEASE_YEAR}/">${yearTableLabels[locale](RELEASE_YEAR)}</a> · <a href="/data/index.json">JSON</a>`}</p></noscript>
 		</main><footer><p>© ${RELEASE_YEAR} ${s.name} · 1951–2051</p><p class="footer-links">${locale === 'bo' ? '' : `<a id="footerTableLink" href="${prefix}${RELEASE_YEAR}/">${yearTableLabels[locale](RELEASE_YEAR)}</a>`}<button id="installButton" class="link-button" type="button" hidden>${s.installButton}</button><a href="mailto:${CONTACT_EMAIL}" title="${CONTACT_EMAIL}">${s.contact}</a></p>${analyticsNote(locale)}</footer>
 	</div>
 	<dialog id="detailDialog" aria-labelledby="detailTitle"><div class="dialog-header"><button id="shareButton" class="icon-button" type="button" aria-label="${s.share}" title="${s.share}">${icons.share}</button><button id="closeDetailButton" class="icon-button" type="button" aria-label="${s.close}" title="${s.close}">${icons.close}</button></div><div id="detailContent"></div><div class="dialog-footer"><button id="copyButton" class="secondary-button" type="button">${s.copy}</button><button id="reminderButton" class="primary-button" type="button">${s.reminder}</button></div></dialog>
@@ -184,11 +185,17 @@ for (const [locale, strings] of Object.entries(locales)) {
 	fs.writeFileSync(path.join(targetDir, '404.html'), renderNotFound(locale, strings));
 }
 
-// sitemap 只列公开语言入口；lastmod 取发布版本的日期。
+// sitemap 只列公开语言入口；首页跟发布版本日期，静态年份表跟历法/模板修订日期。
 const releaseDate = `${ASSET_VERSION.slice(0, 4)}-${ASSET_VERSION.slice(4, 6)}-${ASSET_VERSION.slice(6, 8)}`;
+const sitemapEntries = [
+	['/', releaseDate, '1.0'],
+	['/tw/', releaseDate, '0.9'],
+	['/en/', releaseDate, '0.9'],
+	...['', 'tw/', 'en/'].flatMap(dir => Array.from({ length: 101 }, (_, index) => [`/${dir}${1951 + index}/`, YEAR_PAGES_LASTMOD, '0.6']))
+];
 fs.writeFileSync(path.join(outputRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[['/', '1.0'], ['/tw/', '0.9'], ['/en/', '0.9'], ...['', 'tw/', 'en/'].flatMap(dir => Array.from({ length: 101 }, (_, index) => [`/${dir}${1951 + index}/`, '0.6']))].map(([route, priority]) => `  <url><loc>https://zangli.org${route}</loc><lastmod>${releaseDate}</lastmod><changefreq>weekly</changefreq><priority>${priority}</priority></url>`).join('\n')}
+${sitemapEntries.map(([route, lastmod, priority]) => `  <url><loc>https://zangli.org${route}</loc><lastmod>${lastmod}</lastmod><priority>${priority}</priority></url>`).join('\n')}
 </urlset>
 `);
 

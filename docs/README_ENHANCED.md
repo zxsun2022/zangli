@@ -11,7 +11,8 @@
 - 查询范围：1951-01-08 至 2051-02-11，共 36,560 个公历日。
 - 公共语言：简体中文 `/`、繁体中文 `/tw/`、英文 `/en/`。
 - 隐藏测试语言：藏文 `/bo/`，使用 `noindex, follow`，不出现在语言菜单、`hreflang` 或 sitemap。
-- 兼容入口：`/zh-tw/` 永久跳转或静态回退到 `/tw/`。
+- 兼容入口：`/zh-tw/` 在 `dist/` 部署下通过服务端规则永久 301 到 `/tw/`（源码根保留兼容 CSP 的静态跳转页）。
+- 品牌与图标：页眉站名与域名 `zangli.org` 共用 `scripts/brand.js`。图标母版为藏文乌金体转曲的 `icons/seal.svg`，PWA 分别提供圆角 `any`（`seal-192.png`、`seal-512.png`）与铺满底色 `maskable`（`seal-maskable-192.png`、`seal-maskable-512.png`），iOS 使用 `/apple-touch-icon.png`（180px），社交分享使用 `1200×630` `/icons/og-card.png`。
 - 资源版本：由 `scripts/release-config.js` 统一控制。
 - 自动验证：JavaScript 语法、独立来源黄金样本、节日口径、历书表结构与连续性、四个时区一致性、语言、页面结构、PWA、路由配置、生成物一致性和 514 条订阅事件。
 - 当前主要缺口：黄金样本只有 2019、2025、2026 年的少量独立来源和 2027 年全年，尚未覆盖每个年代；2018 年神变节与一个外部来源不一致，待核对；原历书无法逐页核对，见 [TODO.md](TODO.md)。

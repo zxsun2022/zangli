@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { ASSET_VERSION } = require('./release-config');
 
 const sourceRoot = path.resolve(__dirname, '..');
 const outputRoot = process.argv[2] ? path.resolve(process.argv[2]) : sourceRoot;
@@ -9,21 +10,29 @@ vm.runInContext(fs.readFileSync(path.join(sourceRoot, 'zangli.js'), 'utf8'), con
 vm.runInContext(fs.readFileSync(path.join(sourceRoot, 'eclipse.js'), 'utf8'), context);
 
 const events = vm.runInContext(`(function () {
+	const clean = value => String(value || '').replace(/<br\\s*\\/?>/g, '').replace(/&nbsp;/g, '').trim();
 	const output = [];
 	for (let date = new Date(2026, 0, 1, 12); date <= new Date(2030, 11, 31, 12); date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12)) {
 		const zangli = getZangli(date);
 		const eclipse = getEclipse(date);
-		if ((zangli.extraInfo && zangli.extraInfo !== '&nbsp;') || eclipse.value) {
+		const festival = clean(zangli.extraInfo);
+		if (festival || eclipse.value) {
+			const repeated = zangli.dayLeap ? '（重日）' : '';
+			const leap = zangli.monthLeap ? '闰' : '';
 			output.push({
 				year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(),
-				title: String(zangli.extraInfo || eclipse.value).replace(/<br>/g, ' '),
-				detail: [zangli.extraInfo2, eclipse.value].filter(Boolean).join(' · '),
-				tibetan: zangli.year + '年' + (zangli.monthLeap ? '闰' : '') + zangli.monthNumber + '月' + zangli.dayNumber + '日'
+				title: [festival, eclipse.value].filter(Boolean).join(' · '),
+				detail: [clean(zangli.extraInfo2), eclipse.value].filter(Boolean).join(' · '),
+				tibetan: zangli.year + '年 · ' + leap + getZangliMonthOrdinal(zangli.monthNumber) + '月（' + getZangliTraditionalMonth(zangli.monthNumber) + '月）' + getZangliDayName(zangli.dayNumber) + repeated
 			});
 		}
 	}
 	return output;
 })()`, context);
+
+const [versionDate, versionRevision = '1'] = ASSET_VERSION.split('-');
+const dtstamp = `${versionDate}T000000Z`;
+const sequence = Math.max(0, Number(versionRevision) || 0);
 
 const pad = value => String(value).padStart(2, '0');
 const dateKey = event => `${event.year}${pad(event.month)}${pad(event.day)}`;
@@ -53,10 +62,11 @@ const lines = [
 ];
 for (const event of events) {
 	const iso = `${event.year}-${pad(event.month)}-${pad(event.day)}`;
+	const description = event.detail ? `藏历：${event.tibetan}。${event.detail}` : `藏历：${event.tibetan}。`;
 	lines.push(
-		'BEGIN:VEVENT', `UID:${iso}@zangli.org`, 'DTSTAMP:20260716T000000Z',
+		'BEGIN:VEVENT', `UID:${iso}@zangli.org`, `DTSTAMP:${dtstamp}`, `SEQUENCE:${sequence}`,
 		`DTSTART;VALUE=DATE:${dateKey(event)}`, `DTEND;VALUE=DATE:${nextKey(event)}`,
-		`SUMMARY:${escapeIcs(event.title)}`, `DESCRIPTION:${escapeIcs(`藏历：${event.tibetan}。${event.detail}`)}`,
+		`SUMMARY:${escapeIcs(event.title)}`, `DESCRIPTION:${escapeIcs(description)}`,
 		`URL:https://zangli.org/date/${iso}`, 'TRANSP:TRANSPARENT',
 		'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${escapeIcs(event.title)}`, 'END:VALARM',
 		'END:VEVENT'

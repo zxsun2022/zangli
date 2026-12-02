@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { renderBrand, renderFavicons } = require('./brand');
 const { ASSET_VERSION } = require('./release-config');
 const { analyticsNote } = require('./analytics-note');
 
@@ -216,7 +217,10 @@ function collectYear(locale, ctx, year) {
 			const tibetanWithStatus = status.length ? (locale === 'en' ? `${tibetan} (${status.join(', ')})` : [tibetan, ...status].join(' ')) : tibetan;
 			// 格子的完整说明：同时作为悬停提示和读屏名称。
 			const fullLabel = [`${longDate.format(instant)} ${weekday.format(instant)}`, tibetanWithStatus, ...events, ...notes].join(' · ');
-			cells.push({ date, day, weekdayIndex, lunar: shortTibetan(locale, ctx, zangli), monthStart: isMonthStart(zangli), types, eventName: clean(zangli.extraInfo) || eclipseName(eclipse.value), repeated: zangli.dayLeap, skipped: zangli.dayMiss, haircut: Boolean(zangli.haircut), flagAvoid: zangli.flagAvoid, label: fullLabel });
+			const festivalText = clean(zangli.extraInfo);
+			const eclipseText = eclipseName(eclipse.value);
+			const eventName = !eclipseText ? festivalText : !festivalText ? eclipseText : annual.length ? `${festivalText} · ${eclipseText}` : `${eclipseText} · ${festivalText}`;
+			cells.push({ date, day, weekdayIndex, lunar: shortTibetan(locale, ctx, zangli), monthStart: isMonthStart(zangli), types, eventName, repeated: zangli.dayLeap, skipped: zangli.dayMiss, haircut: Boolean(zangli.haircut), flagAvoid: zangli.flagAvoid, label: fullLabel });
 			if (events.length) specials.push({ date, gregorian: shortDate.format(instant), weekday: weekday.format(instant), tibetan: tibetanWithStatus, events, type: types[0] || 'festival' });
 		}
 		if (cells.some(cell => !cell.outOfRange)) months.push({ month, cells, specials, tibetanMonths });
@@ -307,9 +311,9 @@ function render(locale, ctx, year) {
 	<meta name="theme-color" content="#8f2f2c">
 	<link rel="canonical" href="${canonical}">
 	<link rel="alternate" type="application/json" href="/data/${year}.json">
-	<meta property="og:title" content="${escapeHTML(s.title(year))}"><meta property="og:description" content="${escapeHTML(description)}"><meta property="og:type" content="article"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://zangli.org/logo-512x512-circle.png"><meta property="og:locale" content="${s.ogLocale}">
-	<meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escapeHTML(s.title(year))}"><meta name="twitter:description" content="${escapeHTML(description)}">
-	<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+	<meta property="og:title" content="${escapeHTML(s.title(year))}"><meta property="og:description" content="${escapeHTML(description)}"><meta property="og:type" content="article"><meta property="og:site_name" content="${s.name}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://zangli.org/icons/og-card.png?v=${ASSET_VERSION}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="${s.ogLocale}">
+	<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHTML(s.title(year))}"><meta name="twitter:description" content="${escapeHTML(description)}"><meta name="twitter:image" content="https://zangli.org/icons/og-card.png?v=${ASSET_VERSION}">
+	${renderFavicons()}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${ASSET_VERSION}">
 	<title>${escapeHTML(s.title(year))}</title>
 	<script type="application/ld+json">${jsonLd}</script>
 	${hreflang}
@@ -321,7 +325,7 @@ function render(locale, ctx, year) {
 <body class="year-page">
 	<a class="skip-link" href="#days">${s.skip}</a>
 	<div class="site-shell">
-		<header class="site-header"><a class="brand" href="${prefix}" aria-label="${s.name}"><span class="brand-mark" aria-hidden="true">ལོ</span><strong>${s.name}</strong></a><nav class="year-languages" aria-label="${s.languageLabel}">${languageLinks}</nav></header>
+		<header class="site-header">${renderBrand(prefix, s.name)}<nav class="year-languages" aria-label="${s.languageLabel}">${languageLinks}</nav></header>
 		<main class="year-main">
 			<nav class="year-pager" aria-label="${s.otherYears}">${pager}</nav>
 			<div class="year-intro"><div><h1>${escapeHTML(s.heading(year))}</h1>
