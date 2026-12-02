@@ -1,3 +1,4 @@
+/zh-tw /tw/ 301
 /zh-tw/* /tw/:splat 301
 /tw/date/* /tw/ 200
 /en/date/* /en/ 200

@@ -1,10 +1,11 @@
-const CACHE_NAME = 'zangli-20261117-1';
+const CACHE_NAME = 'zangli-20261201-1';
 const APP_SHELL = [
 	'/', '/tw/', '/en/', '/bo/', '/widget/',
-	'/css/style.css?v=20261117-1', '/css/widget.css?v=20261117-1', '/js/i18n-data.js?v=20261117-1', '/js/i18n.js?v=20261117-1',
-	'/js/analytics.js?v=20261117-1', '/js/langDetect.js?v=20261117-1', '/js/app.js?v=20261117-1', '/js/widget.js?v=20261117-1', '/zangli.js?v=20261117-1', '/eclipse.js?v=20261117-1',
-	'/manifest.json', '/logo-192x192-circle.png', '/logo-512x512-circle.png',
-	'/calendar/zangli-special-days.ics'
+	'/css/style.css?v=20261201-1', '/css/widget.css?v=20261201-1', '/js/i18n-data.js?v=20261201-1', '/js/i18n.js?v=20261201-1',
+	'/js/analytics.js?v=20261201-1', '/js/langDetect.js?v=20261201-1', '/js/app.js?v=20261201-1', '/js/widget.js?v=20261201-1', '/zangli.js?v=20261201-1', '/eclipse.js?v=20261201-1',
+	'/icons/seal.svg?v=20261201-1', '/favicon.ico?v=20261201-1', '/apple-touch-icon.png?v=20261201-1',
+	'/manifest.json?v=20261201-1', '/tw/manifest.json?v=20261201-1', '/en/manifest.json?v=20261201-1', '/bo/manifest.json?v=20261201-1',
+	'/icons/seal-192.png', '/icons/seal-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -35,5 +36,5 @@ self.addEventListener('fetch', event => {
 		}));
 		return;
 	}
-	event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => cacheResponse(event.request, response))));
+	event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => cacheResponse(event.request, response))).catch(() => Response.error()));
 });

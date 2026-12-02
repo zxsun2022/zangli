@@ -4,7 +4,7 @@
 
 ## 当前快照
 
-- 快照日期：2026-11-12。
+- 快照日期：2026-12-01。
 - 历法核心：2026-10-26 按[审计报告](docs/audits/CALENDAR_CORE_AUDIT_2026-10-26.md)修复节日口径、输入与日序计算、日月食时间尺度，见 `docs/DECISIONS.md` D011–D014。
 - 界面基线（D015）：最大内容宽度 1000px（D003）；首屏卡片始终是“今天”，下一殊胜日从明天起找；年度殊胜日、藏历反查和计算口径默认收起，年度列表首次打开时才生成。
 - 低频工具（D017）：年度殊胜日默认只列年度节日和日月食，有独立年份切换；藏历反查只选月、日，按藏历年列出五年；计算口径为四个短条目。
@@ -16,7 +16,8 @@
 - 年份对照表页（D022）：`/2027/`、`/tw/2027/`、`/en/2027/` 等 303 页由 `scripts/generate-year-pages.js` 在 `npm run build` 时生成到 `dist/`，不提交进仓库；`sitemap.xml` 列出全部年份页。
 - AI 入口（D023）：根目录 `llms.txt`；`npm run build` 另生成 `/data/YYYY.json`（逐日藏历数据）与 `/data/index.json`；年份页带“常见问题”和 JSON-LD（FAQPage、Dataset）。
 - 访问统计（D024、D026）：首页和年份页自动启用 GA4；不显示询问或同意入口，页脚只有一行使用说明。发布前必须关闭 GA4 增强型衡量，见 `docs/ANALYTICS.md`。
-- 资源版本：`20261117-1`（`scripts/release-config.js`）。
+- 品牌与全站审查（D027、D028）：页眉统一展示藏文乌金体「ལོ」朱红方印与 `zangli.org` 域名，浏览器标签页启用矢量 SVG 图标，PWA 拆分圆角 `any` 与铺满 `maskable` 图标；按 [2026-12-01 综合评审报告](docs/audits/PROJECT_REVIEW_2026-12-01.md)修复繁体词表、订阅 `.ics` 日月食标题、反查跨年与闰月缺日边界、跨午夜自动刷新及 `/zh-tw/` 301 / CSP 一致性。
+- 资源版本：`20261201-1`（`scripts/release-config.js`）。
 - 日月食数据：全部 495 条与 NASA 目录逐条配对（`tests/fixtures/eclipse-nasa.json`），TD 相差不超过 1 秒。
 - 已验证视口：1440×900 与 390×844，日期摘要和完整月历均能进入首屏。
 - 当前技术：无框架原生 JavaScript、HTML、CSS、Service Worker；Node.js 只用于生成和测试。
@@ -61,6 +62,7 @@ Logo、SEO、语言和 Windows Chrome 专题报告保留的是历史过程，不
 | 要改变什么 | 修改哪里 |
 |---|---|
 | 多语言页面结构、静态文案、SEO 元数据 | `scripts/generate-pages.js` |
+| 页眉品牌标识与标签页图标引用 | `scripts/brand.js`、`icons/` |
 | 主界面行为 | `js/app.js` |
 | 主界面视觉 | `css/style.css` |
 | 藏历计算与节日 | `zangli.js` |

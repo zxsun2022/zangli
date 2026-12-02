@@ -2,7 +2,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ASSET_VERSION } = require('./release-config');
+const { ASSET_VERSION, icsSequence } = require('./release-config');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -261,6 +261,66 @@ assert.equal(vm.runInContext("getZangli('2026-11-13').haircut", tw), '懷業增�
 assert.equal(vm.runInContext("getZangli('2026-11-13').haircut", en), 'increases magnetizing power and radiance');
 assert.equal(vm.runInContext("getZangli('2027-02-07').extraInfo", en), 'Losar (Tibetan New Year)');
 assert.equal(vm.runInContext("getZangli('2027-02-20').extraInfo", en), 'Chotrul Düchen');
+
+// 2026-12-01 全站审查修复与新视觉方案验证（D027–D028）。
+for (const [key, value] of Object.entries(tw.ZANGLI_TRADITIONAL_CHARACTERS)) {
+	assert.equal([...key].length, 1, `traditionalCharacters key "${key}" must be a single character`);
+	assert.notEqual(key, value, `traditionalCharacters key "${key}" should not map to itself`);
+}
+assert.equal(tw.trans('设备本地日期'), '裝置本地日期', 'Multi-character phrase 设备 must convert cleanly without producing undefined');
+assert.ok(!tw.trans('设备本地日期 · 查询无效字符串').includes('undefined'), 'Traditional character conversion must never emit undefined');
+{
+	const zhKeys = [...app.match(/const messages = \{([\s\S]*?)\n\};/)[1].matchAll(/\b([a-zA-Z]+):/g)].map(match => match[1]);
+	const twBlock = app.match(/const traditionalMessages = \{([\s\S]*?)\n\};/)?.[1] || '';
+	const twKeys = [...twBlock.matchAll(/\b([a-zA-Z]+):/g)].map(match => match[1]);
+	assert.deepEqual(twKeys, zhKeys, 'traditionalMessages should cover the exact same keys as messages');
+	assert.ok(!twBlock.includes('undefined') && !/[浏选坞栏骤浅归档决询]/.test(twBlock), 'traditionalMessages should use proper Traditional Chinese without simplified leaks');
+}
+{
+	let errorLogged = false;
+	const silentCtx = vm.createContext({ console: { error() { errorLogged = true; } }, trans: value => value });
+	vm.runInContext(read('zangli.js'), silentCtx);
+	vm.runInContext(read('eclipse.js'), silentCtx);
+	assert.equal(silentCtx.getZangli('1900-01-01').value, 'error');
+	assert.equal(errorLogged, false, 'zangliError should return an error object without polluting console.error');
+	const nonEclipse = silentCtx.getEclipse('2026-01-01');
+	for (const prop of ['value', 'extraInfo', 'extraInfo2', 'maximumTimestamp', 'startTimestamp', 'endTimestamp']) {
+		assert.ok(Object.prototype.hasOwnProperty.call(nonEclipse, prop), `Non-eclipse result should expose ${prop} for uniform object shape`);
+	}
+}
+{
+	const unfoldedIcs = ics.replace(/\r\n /g, '');
+	const eclipseEvents = unfoldedIcs.split('BEGIN:VEVENT').slice(1).filter(block => /(日|月)(全|偏|环|半影|混合)?食/.test(block));
+	assert.equal(eclipseEvents.length, 24, '2026–2030 subscription should contain all 24 eclipses');
+	assert.ok(eclipseEvents.every(block => /SUMMARY:.*(日|月)(全|偏|环|半影|混合)?食/.test(block)), 'Every eclipse in the subscription ICS must appear in SUMMARY and VALARM');
+	assert.ok(unfoldedIcs.includes(`DTSTAMP:${ASSET_VERSION.split('-')[0]}T000000Z`) && unfoldedIcs.includes(`SEQUENCE:${icsSequence()}`), 'Subscription ICS should derive deterministic DTSTAMP and SEQUENCE from ASSET_VERSION');
+	assert.ok(icsSequence('20261202-1') > icsSequence('20261201-2'), 'SEQUENCE must not go back when the release date advances and the revision resets');
+	assert.ok(icsSequence('20270101-1') > icsSequence('20261231-99') && icsSequence('20261201-2') > icsSequence('20261201-1'), 'SEQUENCE must increase across years and revisions');
+	assert.ok(unfoldedIcs.includes('火马年 · 正月（神变月）十五'), 'Subscription ICS should format Tibetan dates with traditional month and day names');
+}
+for (const iconFile of ['icons/seal.svg', 'icons/seal-192.png', 'icons/seal-512.png', 'icons/seal-maskable-192.png', 'icons/seal-maskable-512.png', 'icons/og-card.png', 'apple-touch-icon.png', 'favicon.ico']) {
+	assert.ok(fs.existsSync(path.join(root, iconFile)), `Missing brand icon asset: ${iconFile}`);
+}
+for (const manifestFile of ['manifest.json', 'tw/manifest.json', 'en/manifest.json', 'bo/manifest.json']) {
+	const parsed = JSON.parse(read(manifestFile));
+	assert.ok(parsed.icons.some(icon => icon.purpose === 'any') && parsed.icons.some(icon => icon.purpose === 'maskable'), `${manifestFile} should provide separate any and maskable icons`);
+	assert.ok(!parsed.icons.some(icon => icon.purpose && icon.purpose.includes(' ')), `${manifestFile} should not combine any and maskable in a single icon entry`);
+}
+for (const pageFile of ['index.html', 'tw/index.html', 'en/index.html', 'bo/index.html', '404.html', 'tw/404.html', 'en/404.html', 'bo/404.html']) {
+	const html = read(pageFile);
+	assert.ok(html.includes('class="brand-domain" lang="en" aria-hidden="true">zangli.org</span>'), `${pageFile} should show zangli.org visually in the header while keeping screen-reader link labels clean`);
+	assert.ok(html.includes(`/icons/seal.svg?v=${ASSET_VERSION}`) && html.includes('type="image/svg+xml"'), `${pageFile} should use the versioned SVG seal mark and favicon`);
+}
+assert.ok(read('index.html').includes('https://github.com/zxsun2022/zangli') && read('index.html').includes('stonelf/zangli'), 'About panel should link the active repository while crediting the original project');
+assert.ok(read('tw/index.html').includes(`<noscript><p class="noscript">此日曆需要啟用 JavaScript 才能查詢。 <a href="/tw/${ASSET_VERSION.slice(0, 4)}/">${ASSET_VERSION.slice(0, 4)} 藏曆對照表</a>`), 'Public home pages should link the static year table inside noscript');
+assert.ok(!read('sw.js').includes('zangli-special-days.ics'), 'Service worker install shell should not precache the 125KB calendar subscription file');
+{
+	const csp = read('_headers').match(/Content-Security-Policy: (.*)/)[1].trim();
+	assert.ok(nginx.includes(`Content-Security-Policy "${csp}"`) && apache.includes(`Content-Security-Policy "${csp}"`), 'Nginx and Apache must send the same CSP as _headers');
+	assert.ok(!/Cache-Control "public[^"]*" always/.test(nginx), 'Nginx long-lived Cache-Control must not use always, or 404s get cached');
+}
+assert.ok(nginx.includes('location = /sw.js') && nginx.includes('no-cache') && apache.includes('<Files "sw.js">'), 'Self-hosted Nginx and Apache configs must not cache sw.js as immutable');
+assert.ok(!/<script(?![^>]*src=)|<style/i.test(read('zh-tw/index.html')), 'Legacy /zh-tw/ fallback HTML must not use inline script or style blocked by CSP');
 {
 	const os = require('os');
 	const { spawnSync } = require('child_process');
@@ -295,7 +355,10 @@ assert.equal(vm.runInContext("getZangli('2027-02-20').extraInfo", en), 'Chotrul 
 		assert.ok(!firstYear.includes('data-date="1951-01-07"') && firstYear.includes('data-date="1951-01-08"') && firstYear.includes('<td class="out-of-range"><span class="day-number">7</span></td>') && !firstYear.includes('rel="prev"'), 'The 1951 page should start at the supported range');
 		const lastYear = fs.readFileSync(path.join(out, 'en', '2051', 'index.html'), 'utf8');
 		assert.ok(lastYear.includes('data-date="2051-02-11"') && !lastYear.includes('data-date="2051-02-12"') && !lastYear.includes('rel="next"'), 'The 2051 page should end at the supported range');
-		for (const entry of ['docs', 'scripts', 'tests', 'AGENTS.md', 'package.json', 'nginx.conf', '.htaccess']) assert.ok(!built.includes(entry), `build output should not include ${entry}`);
+		for (const entry of ['docs', 'scripts', 'tests', 'AGENTS.md', 'package.json', 'nginx.conf', '.htaccess', 'zh-tw']) assert.ok(!built.includes(entry), `build output should not include ${entry}`);
+		assert.ok(built.includes('icons') && fs.existsSync(path.join(out, 'icons', 'seal.svg')) && fs.existsSync(path.join(out, 'icons', 'og-card.png')), 'build output should include unified brand icons');
+		assert.ok(yearPage.includes('class="brand-domain" lang="en" aria-hidden="true">zangli.org</span>') && yearPage.includes(`twitter:image" content="https://zangli.org/icons/og-card.png?v=${ASSET_VERSION}"`), 'Year pages should carry the brand domain header and Twitter preview image');
+		assert.ok(yearPage.includes('日環食 · 釋迦牟尼佛節日'), 'Desktop year-page cells should place rare eclipses ahead of routine monthly observances');
 		// 年度数据与 llms.txt（D023）。
 		assert.ok(built.includes('llms.txt') && fs.readFileSync(path.join(out, 'llms.txt'), 'utf8').includes('https://zangli.org/data/YYYY.json'), 'llms.txt should ship and explain the data files');
 		const dataDir = fs.readdirSync(path.join(out, 'data'));

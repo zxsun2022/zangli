@@ -235,8 +235,7 @@ const zangliCalendar = (function () {
 })();
 
 function zangliError(message) {
-	console.error(trans(message));
-	return { value: "error", error: message, events: [], haircut: "", flagAvoid: false, extraInfo: "", extraInfo2: "", toString: function () { return this.value; } };
+	return { value: "error", error: trans(message), events: [], haircut: "", flagAvoid: false, extraInfo: "", extraInfo2: "", toString: function () { return this.value; } };
 }
 
 function isValidCivilDate(year, month, day) {

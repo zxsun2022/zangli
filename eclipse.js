@@ -9,7 +9,11 @@ var eclipseList=[[-593924780000,2],[-592579347000,8],[-579905121000,8],[-5785744
 function eclipse(){
 	this.value="";
 	this.extraInfo="";
-	this.toString=function(){return this.value;}
+	this.extraInfo2="";
+	this.maximumTimestamp=null;
+	this.startTimestamp=null;
+	this.endTimestamp=null;
+	this.toString=function(){return this.value;};
 }
 
 var ECLIPSE_BEIJING_OFFSET_MS=8*60*60*1000;

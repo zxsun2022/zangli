@@ -19,12 +19,11 @@ function writeStorage(key, value) {
 
 const messages = {
 	today: '今天', localBasis: '设备本地日期', beijingBasis: '北京时间日期',
-	lookupNote: '查询《百年历书》的公历日期', deviceZone: '设备时区',
+	lookupNote: '查询《百年历书》的公历日期',
 	discrepancy: '当前本地日期为 {local}，北京日期为 {beijing}。页面按“{basis}”显示。',
 	basisCompact: '{basis} · {zone}',
 	nextIn: '{days} 天后', nextTomorrow: '明天', noNext: '支持范围内没有找到下一殊胜日',
- noEvents: '这一年没有匹配的日期。', yearTitle: '{year} 年', exportYear: '下载 {year} 年 .ics', skippedEarly: '缺日，提前一天',
-
+	noEvents: '这一年没有匹配的日期。', yearTitle: '{year} 年', exportYear: '下载 {year} 年 .ics', skippedEarly: '缺日，提前一天',
 	repeated: '重日', skipped: '缺日', leapMonth: '闰月', localEclipse: '你的时区', beijingEclipse: '北京时区',
 	eclipseArchive: '日月食按北京时间日期归档；能否看到以及当地接触时刻取决于地理位置。',
 	calendarExported: '日历文件已生成', reminderExported: '提醒文件已生成，可导入系统日历',
@@ -35,34 +34,61 @@ const messages = {
 	installInAppMenu: '点右上角的“···”', installOpenBrowser: '选择“在浏览器中打开”', installThen: '再按这里的步骤安装',
 	installed: '已安装到桌面', offlineReady: '页面已可离线使用',
 	copied: '日期信息已复制', linkCopied: '分享内容已复制',
+	outOfRangeNotice: '日期超出支持范围（1951-01-08 至 2051-02-11）',
 	shiftedObservance: '{title}：藏历{day}缺日，提前至本日',
-	festival: '节日', multiplier: '功德增广日', eclipse: '日月食', all: '全部',
+	festival: '节日', multiplier: '功德增广日', eclipse: '日月食',
 	haircut: '理发吉日', flagAvoid: '飞幡日', flagAvoidNote: '不宜悬挂经幡', yearTableLink: '查看 {year} 年藏历对照表 →',
-
-
-
-	gregorian: '公历', tibetan: '藏历', sourceBadge: '历书对照', dateBasis: '日期口径',
-	yearSuffix: '年', monthSuffix: '月', daySuffix: '日', weekdayPrefix: '周',
+	gregorian: '公历', tibetan: '藏历', dateBasis: '日期口径',
 	monthTitle: '{year} 年 {month} 月', monthShort: '{month}月', dayShort: '{day}',
-	viewDetails: '查看详情', observance: '殊胜日',
+	observance: '殊胜日',
 	icsDescription: '百年藏历：{tibetan}。{detail}',
-	openSource: '数据开源', copiedTitle: '百年藏历',
-	install: '安装', themeDark: '切换到深色模式', themeLight: '切换到浅色模式'
+	copiedTitle: '百年藏历',
+	themeDark: '切换到深色模式', themeLight: '切换到浅色模式'
+};
+
+const traditionalMessages = {
+	today: '今天', localBasis: '裝置本地日期', beijingBasis: '北京時間日期',
+	lookupNote: '查詢《百年曆書》的公曆日期',
+	discrepancy: '目前本地日期為 {local}，北京日期為 {beijing}。頁面按「{basis}」顯示。',
+	basisCompact: '{basis} · {zone}',
+	nextIn: '{days} 天後', nextTomorrow: '明天', noNext: '支援範圍內沒有找到下一殊勝日',
+	noEvents: '這一年沒有符合的日期。', yearTitle: '{year} 年', exportYear: '下載 {year} 年 .ics', skippedEarly: '缺日，提前一天',
+	repeated: '重日', skipped: '缺日', leapMonth: '閏月', localEclipse: '你的時區', beijingEclipse: '北京時區',
+	eclipseArchive: '日月食按北京時間日期歸檔；能否看到以及當地接觸時刻取決於地理位置。',
+	calendarExported: '日曆檔案已產生', reminderExported: '提醒檔案已產生，可匯入系統日曆',
+	installShare: '點瀏覽器的「分享」按鈕', installAddHome: '選擇「加入主畫面」', installConfirm: '點「新增」完成',
+	installShareToolbar: '點工具列的「分享」按鈕', installAddDock: '選擇「加入程式塢」',
+	installMenu: '打開瀏覽器選單', installAndroidAdd: '選擇「安裝應用程式」或「加入主畫面」',
+	installAddressBar: '點網址列右側的安裝圖示', installDesktopMenu: '或在瀏覽器選單中選擇「安裝百年藏曆」',
+	installInAppMenu: '點右上角的「···」', installOpenBrowser: '選擇「在瀏覽器中開啟」', installThen: '再按這裡的步驟安裝',
+	installed: '已安裝到桌面', offlineReady: '頁面已可離線使用',
+	copied: '日期資訊已複製', linkCopied: '分享內容已複製',
+	outOfRangeNotice: '日期超出支援範圍（1951-01-08 至 2051-02-11）',
+	shiftedObservance: '{title}：藏曆{day}缺日，提前至本日',
+	festival: '節日', multiplier: '功德增廣日', eclipse: '日月食',
+	haircut: '理髮吉日', flagAvoid: '飛幡日', flagAvoidNote: '不宜懸掛經幡', yearTableLink: '查看 {year} 年藏曆對照表 →',
+	gregorian: '公曆', tibetan: '藏曆', dateBasis: '日期口徑',
+	monthTitle: '{year} 年 {month} 月', monthShort: '{month}月', dayShort: '{day}',
+	observance: '殊勝日',
+	icsDescription: '百年藏曆：{tibetan}。{detail}',
+	copiedTitle: '百年藏曆',
+	themeDark: '切換到深色模式', themeLight: '切換到淺色模式'
 };
 
 const englishMessages = {
-	today:'Today',localBasis:'Device-local date',beijingBasis:'Beijing date',lookupNote:'Gregorian date used to query the published crosswalk',deviceZone:'Device time zone',
-	discrepancy:'Your local date is {local}; the Beijing date is {beijing}. This page is using “{basis}.”',basisCompact:'{basis} · {zone}',nextIn:'In {days} days',nextTomorrow:'Tomorrow',noNext:'No later observance was found in the supported range',noEvents:'No matching dates this year.',yearTitle:'{year}',exportYear:'Download {year} .ics',skippedEarly:'Skipped day, one day early',repeated:'Repeated day',skipped:'Skipped day',leapMonth:'Leap month',localEclipse:'Your time zone',beijingEclipse:'Beijing time',eclipseArchive:'Eclipses are filed by Beijing date. Visibility and local contact times depend on location.',calendarExported:'Calendar file created',reminderExported:'Reminder file created; import it into your calendar',installShare:'Tap the browser’s Share button',installAddHome:'Choose “Add to Home Screen”',installConfirm:'Tap “Add”',installShareToolbar:'Click Share in the toolbar',installAddDock:'Choose “Add to Dock”',installMenu:'Open the browser menu',installAndroidAdd:'Choose “Install app” or “Add to Home screen”',installAddressBar:'Click the install icon at the right of the address bar',installDesktopMenu:'Or choose “Install Tibetan Calendar” in the browser menu',installInAppMenu:'Tap “···” in the top-right corner',installOpenBrowser:'Choose “Open in browser”',installThen:'Then follow these steps again',installed:'Installed',offlineReady:'Offline access is ready',copied:'Date details copied',linkCopied:'Share text copied',shiftedObservance:'{title}: Tibetan day {day} is skipped this month, so it is observed one day early',festival:'Observance',multiplier:'Multiplier day',eclipse:'Eclipse',all:'All',haircut:'Hair-cutting day',yearTableLink:'Full {year} Tibetan calendar →',flagAvoid:'No prayer flags',flagAvoidNote:'Not a day for hanging prayer flags',gregorian:'Gregorian',tibetan:'Tibetan',sourceBadge:'Published crosswalk',dateBasis:'Date basis',yearSuffix:'',monthSuffix:'',daySuffix:'',weekdayPrefix:'',monthTitle:'{month} {year}',monthShort:'Month {month}',dayShort:'Day {day}',viewDetails:'View details',observance:'Observance',icsDescription:'Tibetan calendar: {tibetan}. {detail}',openSource:'Open-source data',copiedTitle:'Tibetan Calendar',install:'Install',themeDark:'Switch to dark mode',themeLight:'Switch to light mode'
+	today:'Today',localBasis:'Device-local date',beijingBasis:'Beijing date',lookupNote:'Gregorian date used to query the published crosswalk',
+	discrepancy:'Your local date is {local}; the Beijing date is {beijing}. This page is using “{basis}.”',basisCompact:'{basis} · {zone}',nextIn:'In {days} days',nextTomorrow:'Tomorrow',noNext:'No later observance was found in the supported range',noEvents:'No matching dates this year.',yearTitle:'{year}',exportYear:'Download {year} .ics',skippedEarly:'Skipped day, one day early',repeated:'Repeated day',skipped:'Skipped day',leapMonth:'Leap month',localEclipse:'Your time zone',beijingEclipse:'Beijing time',eclipseArchive:'Eclipses are filed by Beijing date. Visibility and local contact times depend on location.',calendarExported:'Calendar file created',reminderExported:'Reminder file created; import it into your calendar',installShare:'Tap the browser’s Share button',installAddHome:'Choose “Add to Home Screen”',installConfirm:'Tap “Add”',installShareToolbar:'Click Share in the toolbar',installAddDock:'Choose “Add to Dock”',installMenu:'Open the browser menu',installAndroidAdd:'Choose “Install app” or “Add to Home screen”',installAddressBar:'Click the install icon at the right of the address bar',installDesktopMenu:'Or choose “Install Tibetan Calendar” in the browser menu',installInAppMenu:'Tap “···” in the top-right corner',installOpenBrowser:'Choose “Open in browser”',installThen:'Then follow these steps again',installed:'Installed',offlineReady:'Offline access is ready',copied:'Date details copied',linkCopied:'Share text copied',outOfRangeNotice:'Date is outside the supported range (1951-01-08 to 2051-02-11)',shiftedObservance:'{title}: Tibetan day {day} is skipped this month, so it is observed one day early',festival:'Observance',multiplier:'Multiplier day',eclipse:'Eclipse',haircut:'Hair-cutting day',yearTableLink:'Full {year} Tibetan calendar →',flagAvoid:'No prayer flags',flagAvoidNote:'Not a day for hanging prayer flags',gregorian:'Gregorian',tibetan:'Tibetan',dateBasis:'Date basis',monthTitle:'{month} {year}',monthShort:'Month {month}',dayShort:'Day {day}',observance:'Observance',icsDescription:'Tibetan calendar: {tibetan}. {detail}',copiedTitle:'Tibetan Calendar',themeDark:'Switch to dark mode',themeLight:'Switch to light mode'
 };
 
 const tibetanMessages = {
-	today:'དེ་རིང་།',localBasis:'ས་གནས་ཀྱི་ཚེས།',beijingBasis:'པེ་ཅིང་གི་ཚེས།',festival:'དུས་ཆེན།',multiplier:'དགེ་བ་འཕེལ་བའི་ཉིན།',eclipse:'ཉི་ཟླ་འཛིན་པ།',gregorian:'སྤྱི་ལོ།',tibetan:'བོད་ཟླ།',dateBasis:'ཚེས་གྲངས་ཀྱི་གཞི།',monthShort:'ཟླ་ {month}',dayShort:'ཚེས་ {day}',repeated:'ཚེས་ལྷག།',skipped:'ཚེས་ཆད།',leapMonth:'ཟླ་བཤོལ།',viewDetails:'ཞིབ་ཕྲ།',observance:'དུས་ཆེན།',install:'Install'
+	today:'དེ་རིང་།',localBasis:'ས་གནས་ཀྱི་ཚེས།',beijingBasis:'པེ་ཅིང་གི་ཚེས།',festival:'དུས་ཆེན།',multiplier:'དགེ་བ་འཕེལ་བའི་ཉིན།',eclipse:'ཉི་ཟླ་འཛིན་པ།',gregorian:'སྤྱི་ལོ།',tibetan:'བོད་ཟླ།',dateBasis:'ཚེས་གྲངས་ཀྱི་གཞི།',monthShort:'ཟླ་ {month}',dayShort:'ཚེས་ {day}',repeated:'ཚེས་ལྷག།',skipped:'ཚེས་ཆད།',leapMonth:'ཟླ་བཤོལ།',observance:'དུས་ཆེན།'
 };
 
 function msg(key, values = {}) {
 	let value = locale === 'en' ? (englishMessages[key] || messages[key] || key)
 		: locale === 'bo' ? (tibetanMessages[key] || englishMessages[key] || messages[key] || key)
-		: trans(messages[key] || key);
+		: locale === 'tw' ? (traditionalMessages[key] || trans(messages[key] || key))
+		: (messages[key] || key);
 	for (const [name, replacement] of Object.entries(values)) value = value.replaceAll(`{${name}}`, replacement);
 	return value;
 }
@@ -70,6 +96,7 @@ function msg(key, values = {}) {
 const state = {
 	basis: readStorage('zangli-date-basis', 'local') === 'beijing' ? 'beijing' : 'local',
 	theme: readStorage('zangli-theme', 'system'),
+	renderedToday: '',
 	selectedDate: null,
 	focusDate: null,
 	activeDate: null,
@@ -303,6 +330,7 @@ function dayNotesHTML(zangli) {
 // 首屏卡片始终是“今天”；其他日期通过月历打开详情查看，翻月不会改变这里。
 function renderSelectedDay() {
 	const today = clampDate(getToday());
+	state.renderedToday = formatDate(today);
 	const zangli = getZangli(today);
 	$('selectedDayContent').innerHTML = `<p class="today-line"><span class="section-kicker">${escapeHTML(msg('today'))}</span><span>${escapeHTML(formatGregorian(today, { weekday:true }))}</span></p><p class="tibetan-date">${escapeHTML(tibetanParts(zangli).main)}</p>${tibetanNotesHTML(zangli)}${dayEventsHTML(zangli, getEclipse(today))}${dayNotesHTML(zangli)}`;
 }
@@ -333,6 +361,18 @@ function populatePeriodSelects(date) {
 	}
 	yearSelect.value = date.getFullYear();
 	monthSelect.value = date.getMonth() + 1;
+}
+
+const annualObservanceIds = new Set(zangliAnnualObservances.map(rule => rule.id));
+
+// 日月食一年仅约四次，而朔望恰逢每月例行殊胜日；单行格内若只是每月例行日，优先把日月食排在前面以免被截断隐藏。
+function cellEventText(zangli, eclipse) {
+	const festival = cleanInfo(zangli.extraInfo);
+	if (!eclipse.value) return festival;
+	if (!festival) return eclipse.value;
+	return zangli.events.some(item => annualObservanceIds.has(item.id))
+		? `${festival} · ${eclipse.value}`
+		: `${eclipse.value} · ${festival}`;
 }
 
 function renderCalendar(date) {
@@ -372,7 +412,7 @@ function renderCalendar(date) {
 		const label = `${formatGregorian(current, { weekday:true })}. ${formatTibetanDate(zangli)}${eventLabel ? `. ${eventLabel}` : ''}${zangli.haircut ? `. ${msg('haircut')}` : ''}`;
 		cell.setAttribute('aria-label', label);
 		cell.title = label;
-		cell.innerHTML = `<span class="day-number">${day}</span><span class="lunar-date">${escapeHTML(shortTibetan)}</span><span class="cell-meta"><span class="cell-event wide">${escapeHTML(cleanInfo(zangli.extraInfo) || eclipse.value || '')}</span><span class="cell-markers" aria-hidden="true">${types.map(type => `<i class="${type}-marker"></i>`).join('')}${zangli.haircut ? '<i class="haircut-marker"></i>' : ''}</span></span>`;
+		cell.innerHTML = `<span class="day-number">${day}</span><span class="lunar-date">${escapeHTML(shortTibetan)}</span><span class="cell-meta"><span class="cell-event wide">${escapeHTML(cellEventText(zangli, eclipse))}</span><span class="cell-markers" aria-hidden="true">${types.map(type => `<i class="${type}-marker"></i>`).join('')}${zangli.haircut ? '<i class="haircut-marker"></i>' : ''}</span></span>`;
 	}
 	while (row.cells.length < 7) row.insertCell().className = 'empty-cell';
 	const rovingCell = (rovingDate && calendarCell(rovingDate)) || tbody.querySelector('td[data-date]');
@@ -392,8 +432,6 @@ function setRovingCell(cell) {
 function annualEventIndicators(types) {
 	return `<span class="cell-markers" aria-label="${escapeHTML(types.map(type => msg(type)).join(' · '))}">${types.map(type => `<i class="${type}-marker"></i>`).join('')}</span>`;
 }
-
-const annualObservanceIds = new Set(zangliAnnualObservances.map(rule => rule.id));
 
 // 默认只列年度节日与日月食，一年约十条；每月例行殊胜日需要时再打开。
 function hasAnnualObservance(event) {
@@ -782,7 +820,10 @@ function initPeriodPicker() {
 	$('periodPicker').addEventListener('cancel', event => { event.preventDefault(); closePeriodPicker(); });
 	// 面板贴着标题定位：页面滚动或窗口变化时跟着移动。
 	addEventListener('scroll', () => { if ($('periodPicker').open) positionPeriodPicker(); }, { passive:true });
-	addEventListener('resize', () => { if ($('periodPicker').open) positionPeriodPicker(); });
+	addEventListener('resize', () => {
+		if ($('periodPicker').open) positionPeriodPicker();
+		if ($('detailDialog').open) $('detailDialog').classList.toggle('bottom-sheet', innerWidth <= 720);
+	});
 }
 
 function openDateFromElement(element) {
@@ -879,24 +920,24 @@ function renderReverseResults() {
 		if (zangli.yearIndex > firstYear + 4) break;
 		if (zangli.yearIndex < firstYear || zangli.monthNumber !== month) continue;
 		let result = null;
-		if (zangli.dayNumber === day) result = { date: new Date(date), zangli };
+		if (zangli.dayNumber === day) result = { date: new Date(date), zangli, targetLeap: zangli.monthLeap };
 		else if (zangli.omittedDaysBefore.includes(day)) {
 			const earlier = addDays(date, -1);
-			if (isSupportedDate(earlier)) result = { date: earlier, zangli: getZangli(earlier), skipped: true };
+			if (isSupportedDate(earlier)) result = { date: earlier, zangli: getZangli(earlier), targetLeap: zangli.monthLeap, skipped: true };
 		} else if (day === 30 && zangli.dayNumber === 29 && isSupportedDate(addDays(date, 1))) {
 			// 月末的三十缺日不会出现在任何一天的 omittedDaysBefore 里：廿九之后直接换月，就是这种情况。
 			const next = getZangli(addDays(date, 1));
-			if (next.monthNumber !== zangli.monthNumber || next.monthLeap !== zangli.monthLeap) result = { date: new Date(date), zangli, skipped: true };
+			if (next.monthNumber !== zangli.monthNumber || next.monthLeap !== zangli.monthLeap) result = { date: new Date(date), zangli, targetLeap: zangli.monthLeap, skipped: true };
 		}
 		if (!result) continue;
-		if (!groups.has(zangli.yearIndex)) groups.set(zangli.yearIndex, []);
-		groups.get(zangli.yearIndex).push(result);
+		if (!groups.has(zangli.yearIndex)) groups.set(zangli.yearIndex, { yearZangli: zangli, items: [] });
+		groups.get(zangli.yearIndex).items.push(result);
 	}
 	const rows = [];
-	for (const results of groups.values()) {
-		rows.push(`<li class="annual-month">${escapeHTML(locale === 'en' || locale === 'bo' ? getYearLabel(results[0].zangli) : `${getYearLabel(results[0].zangli)}${trans('年')}`)}</li>`);
-		for (const result of results) {
-			const tags = [result.zangli.monthLeap && !result.skipped ? msg('leapMonth') : '', result.zangli.dayLeap ? msg('repeated') : '', result.skipped ? msg('skippedEarly') : ''].filter(Boolean);
+	for (const group of groups.values()) {
+		rows.push(`<li class="annual-month">${escapeHTML(locale === 'en' || locale === 'bo' ? getYearLabel(group.yearZangli) : `${getYearLabel(group.yearZangli)}${trans('年')}`)}</li>`);
+		for (const result of group.items) {
+			const tags = [result.targetLeap ? msg('leapMonth') : '', !result.skipped && result.zangli.dayLeap ? msg('repeated') : '', result.skipped ? msg('skippedEarly') : ''].filter(Boolean);
 			const past = result.date < today && !isSameDate(result.date, today);
 			rows.push(`<li class="event-row${past ? ' past' : ''}"><button type="button" data-open-date="${formatDate(result.date)}"><time datetime="${formatDate(result.date)}"><strong>${escapeHTML(formatShortGregorian(result.date, true))}</strong><span>${result.date.getFullYear()}</span></time><span class="event-copy"><strong>${escapeHTML(cleanInfo(result.zangli.extraInfo) || tibetanParts(result.zangli).main)}</strong>${tags.map(tag => `<i class="result-tag">${escapeHTML(tag)}</i>`).join('')}</span></button></li>`);
 		}
@@ -917,6 +958,7 @@ function switchLanguage(value) {
 
 function applyTheme(theme = state.theme) {
 	state.theme = theme;
+	// 偏好（含“跟随系统”）存在 state.theme；data-theme 始终写当前生效的深浅色，所有深色规则只需一套选择器。
 	const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
 	document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 	$('themeButton').setAttribute('aria-label', msg(dark ? 'themeLight' : 'themeDark'));
@@ -1000,14 +1042,69 @@ function handleDocumentKeydown(event) {
 
 function handleHistory() {
 	const routeDate = parseRouteDate();
-	if (routeDate) { renderApp(routeDate); openDetail(routeDate); }
-	else { closeDetail(false); renderApp(parseHashDate() || getToday()); }
+	if (isSupportedDate(routeDate)) { renderApp(routeDate); openDetail(routeDate); return; }
+	rejectOutOfRangeRoute();
+	closeDetail(false); renderApp(parseHashDate() || getToday());
+}
+
+// 跨午夜刷新：月历原本停在“今天”所在月份时跟着换到新的今天，否则保留用户正在看的月份；已展开的反查按新的藏历年重新列出。
+function checkDayRollover() {
+	if (document.visibilityState === 'hidden') return;
+	const today = clampDate(getToday());
+	if (formatDate(today) === state.renderedToday) return;
+	const previousMonth = state.renderedToday.slice(0, 7);
+	const shownMonth = `${$('year').value}-${String($('month').value).padStart(2, '0')}`;
+	const current = shownMonth === previousMonth ? today : (createLocalDate(Number($('year').value), Number($('month').value), 1) || today);
+	const focus = captureRerenderedFocus();
+	renderApp(current);
+	if (!$('reversePanel').hidden) renderReverseResults();
+	restoreRerenderedFocus(focus);
+}
+
+// 重绘会替换月历格、下一殊胜日和已展开列表里的按钮；焦点原在这些位置时记下日期，重绘后放回对应元素。
+const RERENDERED_LISTS = '#nextSpecialDay, #annualList, #reverseResults';
+
+function captureRerenderedFocus() {
+	const active = document.activeElement;
+	if (!active || active === document.body) return null;
+	const cell = active.closest('.calendar-table td[data-date]');
+	if (cell) return { grid: true, date: cell.dataset.date };
+	const list = active.closest(RERENDERED_LISTS);
+	return list ? { list: list.id, date: active.closest('[data-open-date]')?.dataset.openDate || '' } : null;
+}
+
+function restoreRerenderedFocus(saved) {
+	// 焦点原本在月历和列表之外时元素没有被替换，保持原位。
+	if (!saved || (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected)) return;
+	if (saved.grid) {
+		// 原日期仍在显示的月份就回到原格；已自动翻月则回到新月份的可聚焦格。
+		const cell = calendarCell(parseDataDate(saved.date)) || document.querySelector('.calendar-table td[tabindex="0"]');
+		if (!cell) return;
+		state.focusDate = parseDataDate(cell.dataset.date);
+		setRovingCell(cell);
+		cell.focus();
+		return;
+	}
+	const list = $(saved.list);
+	const target = (saved.date && list.querySelector(`[data-open-date="${saved.date}"]`)) || list.querySelector('button, a[href]');
+	target?.focus();
+}
+
+// 越界的 /date/ 链接回到同语言入口并提示；返回 true 表示已处理。
+function rejectOutOfRangeRoute() {
+	if (!/\/date\//.test(location.pathname) || isSupportedDate(parseRouteDate())) return false;
+	history.replaceState({}, '', basePath + location.hash);
+	showToast(msg('outOfRangeNotice'));
+	return true;
 }
 
 function initSettings() {
 	$('settingsButton').addEventListener('click', () => $('settingsDialog').showModal());
+	$('settingsDialog').addEventListener('click', event => { if (isBackdropClick($('settingsDialog'), event)) $('settingsDialog').close(); });
+	$('installDialog').addEventListener('click', event => { if (isBackdropClick($('installDialog'), event)) $('installDialog').close(); });
 	document.querySelectorAll('input[name="dateBasis"]').forEach(input => input.addEventListener('change', () => {
 		state.basis = input.value; writeStorage('zangli-date-basis', state.basis); renderApp(getToday());
+		if (!$('reversePanel').hidden) renderReverseResults();
 	}));
 }
 
@@ -1101,9 +1198,16 @@ function initApp() {
 	$('reminderButton').addEventListener('click', addReminder);
 	document.addEventListener('click', handleDocumentClick);
 	document.addEventListener('keydown', handleDocumentKeydown);
+	document.addEventListener('visibilitychange', checkDayRollover);
+	window.addEventListener('focus', checkDayRollover);
+	// 页面一直在前台时没有可见性或焦点事件，每分钟比对一次日期。
+	setInterval(checkDayRollover, 60 * 1000);
 	window.addEventListener('popstate', handleHistory);
-	initSettings(); initPwa(); initPeriodPicker(); renderApp();
-	const routeDate = parseRouteDate(); if (isSupportedDate(routeDate)) openDetail(routeDate);
+	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.theme === 'system') applyTheme('system'); });
+	// 先处理越界路由再首次渲染，否则月历会按越界日期夹到 1951 或 2051 年。
+	initSettings(); initPwa(); initPeriodPicker(); rejectOutOfRangeRoute(); renderApp();
+	const routeDate = parseRouteDate();
+	if (isSupportedDate(routeDate)) openDetail(routeDate);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp, { once:true }); else initApp();
