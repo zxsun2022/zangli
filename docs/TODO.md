@@ -2,7 +2,7 @@
 
 > 文档类别：当前工作清单。
 
-更新日期：2026-12-01。优先级从 P0 到 P2。完成任务时保留条目并勾选，同时在相关文档中更新状态。
+更新日期：2026-12-02。优先级从 P0 到 P2。完成任务时保留条目并勾选，同时在相关文档中更新状态。
 
 ## P0：增强历法正确性测试
 
@@ -73,7 +73,7 @@ D019 依据《2027 藏汉月历（查阅版）》修改或新增的规则都按�
 ## P1：工程保护
 
 - [x] （2026-11-12 已由项目负责人在 Cloudflare 设置，301 到 `zangli.org`）让 `www.zangli.org` 可用：2026-11-12 检查时返回 530。需要在 Cloudflare 把 `www` 加为站点的自定义域名，或加一条跳到 `zangli.org` 的重定向规则；`_redirects` 不支持域名级重定向，仓库内无法解决。
-- [ ] （仓库部分已完成：`npm run build` 输出 `dist/`；还需在 Cloudflare Pages 把构建命令设为 `npm run build`、发布目录设为 `dist`）只发布站点文件：目前整个仓库是发布目录，`docs/`、`scripts/`、`tests/`、`AGENTS.md`、`nginx.conf` 都能被直接访问（D018 已加 `noindex`）。需要增加一个只复制站点文件的构建步骤，并在 Cloudflare Pages 把发布目录改为构建输出。
+- [x] （2026-12-02 已确认：Cloudflare Pages 构建命令为 `npm run build`、输出目录为 `dist`；线上 `/AGENTS.md`、`/docs/TODO.md`、`/scripts/`、`/nginx.conf`、`/package.json` 均返回 404，`/zh-tw/` 301 到 `/tw/`）只发布站点文件：目前整个仓库是发布目录，`docs/`、`scripts/`、`tests/`、`AGENTS.md`、`nginx.conf` 都能被直接访问（D018 已加 `noindex`）。需要增加一个只复制站点文件的构建步骤，并在 Cloudflare Pages 把发布目录改为构建输出。
 - [ ] 部署后在 Search Console 确认简体首页 `/` 被收录，且未知路径报告为 404 而不是软 404。
 - [ ] 把 1440×900、390×844 首屏检查加入浏览器端 CI，验证完整月历可见、三个工具默认收起且互斥展开、翻月不改变首屏“今天”卡片也不滚动页面，月历键盘导航与选中状态（D015）。
 - [ ] 把日期详情焦点循环、Escape 关闭、本地存储被禁用、离线语言回退和 404 不缓存加入自动化浏览器测试。
@@ -112,7 +112,7 @@ D019 依据《2027 藏汉月历（查阅版）》修改或新增的规则都按�
 ### 让 AI 引用（D023）
 
 - [x] （2026-11-13）`llms.txt`、`/data/YYYY.json` 年度数据、年份页“常见问题”与 JSON-LD（FAQPage、Dataset）。
-- [ ] 需在 Cloudflare 后台确认：AI Crawl Control（或 Security → Bots 的 Block AI bots）没有拦截检索类爬虫：OAI-SearchBot、ChatGPT-User、Claude-SearchBot、Claude-User、PerplexityBot、Perplexity-User；Googlebot 也不能拦（AI 概览用它）。训练类爬虫（GPTBot、ClaudeBot、Google-Extended）是否放行由负责人决定。
+- [x] （2026-12-02 已由项目负责人确认未拦截；AI Crawl Control 近 7 天 OpenAI、Google、Perplexity 等爬虫请求均为放行）需在 Cloudflare 后台确认：AI Crawl Control（或 Security → Bots 的 Block AI bots）没有拦截检索类爬虫：OAI-SearchBot、ChatGPT-User、Claude-SearchBot、Claude-User、PerplexityBot、Perplexity-User；Googlebot 也不能拦（AI 概览用它）。训练类爬虫（GPTBot、ClaudeBot、Google-Extended）是否放行由负责人决定。
 - [ ] 上线后用 Google 富媒体结果测试检查一个年份页的 FAQPage 与 Dataset 没有错误；Dataset 可能出现在 Google 数据集搜索里。
 - [ ] 视效果再考虑：用 Cloudflare Pages Functions 让 `/date/YYYY-MM-DD` 在服务器端输出当天文字；或提供 MCP 服务让代理直接调用。
 
@@ -126,7 +126,7 @@ D019 依据《2027 藏汉月历（查阅版）》修改或新增的规则都按�
 ## GA4 接入（2026-11-16）
 
 - [x] 首页与年份页共用统计模块、生产域名限制、页面和主要功能事件，加入自动化行为测试。
-- [ ] 发布前在数据流 16356658289 关闭增强型衡量及 Google Signals/广告个性化，建立所需自定义维度。
+- [ ] 发布前在数据流 16356658289 关闭增强型衡量及 Google Signals/广告个性化，建立所需自定义维度。（2026-12-02：增强型衡量已关闭，数据流显示过去 48 小时有数据；Google Signals、广告个性化与自定义维度尚未记录确认。）
 - [ ] 部署后验证 Google 实时报告 / DebugView 收到 G-WY2HDCMYRL 数据；一次加载一个 page_view，翻月和详情不增加 page_view，预览域名零 Google 请求。
 - [ ] 四周后按语言、页面类型观察访问与功能趋势，明确网络拦截和离线造成的样本偏差。
 
