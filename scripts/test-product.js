@@ -318,6 +318,11 @@ assert.ok(!read('sw.js').includes('zangli-special-days.ics'), 'Service worker in
 	const csp = read('_headers').match(/Content-Security-Policy: (.*)/)[1].trim();
 	assert.ok(nginx.includes(`Content-Security-Policy "${csp}"`) && apache.includes(`Content-Security-Policy "${csp}"`), 'Nginx and Apache must send the same CSP as _headers');
 	assert.ok(!/Cache-Control "public[^"]*" always/.test(nginx), 'Nginx long-lived Cache-Control must not use always, or 404s get cached');
+	// `index` rewrites / to /index.html internally; with the /index.html → / redirect that loops forever.
+	for (const [entry, file] of [['/', '/index.html'], ['/tw/', '/tw/index.html'], ['/en/', '/en/index.html'], ['/bo/', '/bo/index.html']]) {
+		assert.ok(nginx.includes(`location = ${entry} { try_files ${file} =404; }`), `Nginx must serve ${entry} with try_files so the ${file} redirect cannot loop`);
+	}
+	assert.ok(!/^\s*expires /m.test(nginx), 'Nginx should set Cache-Control once via add_header, not also via expires');
 }
 assert.ok(nginx.includes('location = /sw.js') && nginx.includes('no-cache') && apache.includes('<Files "sw.js">'), 'Self-hosted Nginx and Apache configs must not cache sw.js as immutable');
 assert.ok(!/<script(?![^>]*src=)|<style/i.test(read('zh-tw/index.html')), 'Legacy /zh-tw/ fallback HTML must not use inline script or style blocked by CSP');
