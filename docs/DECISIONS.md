@@ -331,3 +331,11 @@
 **理由：** 详见 [2026-12-01 全站代码与新视觉方案综合评审报告](audits/PROJECT_REVIEW_2026-12-01.md)。
 
 **取舍：** `js/app.js` 增加一份约 40 行的繁体文案字典，换取零 `undefined` 风险与地道的正体中文用词。
+
+## D029：浏览器端到端测试用 Playwright，作为唯一开发依赖（2026-12-02，已接受）
+
+**决定：** 新增 `@playwright/test` 开发依赖与 `npm run test:e2e`（先 `npm run build`，再用 `tests/e2e/server.js` 按 `dist/_redirects` 模拟 Cloudflare Pages 提供 `dist/`）。测试只跑 Chromium，固定 `zh-CN`、`Asia/Shanghai` 与“今天”= 2027-02-06，覆盖 D015 首屏、工具互斥、翻月不写历史、月历键盘、日期详情与年月面板焦点、跨午夜焦点、四种语言日期深链接与 404、越界日期、本地存储被禁用、离线语言回退与 404 不缓存。GitHub Actions 增加独立的 `e2e` 任务，失败时上传报告。
+
+**理由：** 这些行为此前只靠人工或临时无头浏览器验证，`scripts/test-product.js` 多为“源码包含字符串”，改动后容易无声回归。2026-12-02 故意删掉跨午夜焦点恢复、日期详情关闭后的焦点恢复和 Service Worker 的 `response.ok` 判断，三处都被新测试捕获。
+
+**取舍：** `npm run verify` 仍然零依赖、离线可跑；浏览器测试需要 `npm ci` 与下载 Chromium，所以单独成命令和 CI 任务。站点运行时不引入任何依赖。本地服务器不是部署方案，Nginx、Apache 配置仍由 `scripts/test-product.js` 静态检查。只测 Chromium，Safari / Firefox 与真机安装引导仍需人工验证。
