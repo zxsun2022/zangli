@@ -7,6 +7,10 @@ dist/
 # Dependencies
 **/node_modules/
 
+# Browser test output (npm run test:e2e)
+test-results/
+playwright-report/
+
 # Local and generated files
 ctrc-uchen.ttf
 test.html

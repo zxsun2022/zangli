@@ -20,7 +20,7 @@
 - 资源版本：`20261201-1`（`scripts/release-config.js`）。
 - 日月食数据：全部 495 条与 NASA 目录逐条配对（`tests/fixtures/eclipse-nasa.json`），TD 相差不超过 1 秒。
 - 已验证视口：1440×900 与 390×844，日期摘要和完整月历均能进入首屏。
-- 当前技术：无框架原生 JavaScript、HTML、CSS、Service Worker；Node.js 只用于生成和测试。
+- 当前技术：无框架原生 JavaScript、HTML、CSS、Service Worker；Node.js 只用于生成和测试。唯一的开发依赖是 Playwright（D029），只用于 `npm run test:e2e`。
 - TypeScript 7：已评估，暂不迁移。先补齐 `docs/TODO.md` 的 P0 独立来源样本。
 - 当前公开语言：简体中文、繁体中文、英文。藏文 `/bo/` 是隐藏 Beta。
 
@@ -119,7 +119,13 @@ npm run verify
 git diff --check
 ```
 
-高风险修改还需要：
+改动界面、路由、对话框或 Service Worker 时还要运行浏览器端到端测试（D029，首次需 `npm ci && npx playwright install chromium`）：
+
+```bash
+npm run test:e2e
+```
+
+它已覆盖下列大部分检查；新增行为时在 `tests/e2e/` 补用例。高风险修改还需要：
 
 - UI：1440×900、390×844 浏览器截图和控制台错误检查。
 - 对话框（日期详情、年月面板）：键盘打开、Tab 循环、Escape 关闭、焦点恢复；年月面板还要检查方向键、PageUp / PageDown 和 1951、2051 年边界。
@@ -131,7 +137,7 @@ git diff --check
 
 当前测试能证明 36,560 个支持日期的解码与节日规则自洽、不受时区影响，并通过独立来源样本（2019、2025、2026 年的少量日期，以及 2027 年全年逐日核对），但不能证明其他年份的每个结果都与原始历书一致。节日、理发吉日和飞幡日规则对所有年份生效，却只用 2027 年核对过，待复核的边界情况见 `docs/TODO.md`。项目负责人没有原历书；跨年代、闰月和边界日期的独立来源样本仍是最高优先级工作。
 
-浏览器首屏、折叠面板、离线、焦点、月历键盘导航和安装引导做过人工/无头浏览器验证，但尚未纳入 CI 端到端测试。安装引导只在模拟的 iPhone、微信、Android、Mac Safari 和 Windows Chrome 上验证过，尚未真机验证。
+首屏、折叠面板、离线、焦点、月历键盘导航、日期深链接和 404 已由 `npm run test:e2e` 在 CI 中验证（只测 Chromium，D029）；视觉细节、Safari / Firefox 和安装引导仍靠人工。安装引导只在模拟的 iPhone、微信、Android、Mac Safari 和 Windows Chrome 上验证过，尚未真机验证。
 
 ## 文档维护
 

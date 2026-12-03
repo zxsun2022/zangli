@@ -68,7 +68,7 @@ npm run verify
 预期结果包含：
 
 ```text
-JavaScript syntax checks passed for 15 files.
+JavaScript syntax checks passed for 29 files.
 Calendar checks passed: 6 sourced samples, 36560 days, observance policy and 4 time zones.
 Product checks passed: locale data, time zones, pages, PWA assets and 514 subscription events.
 Generated-file checks passed for 12 files.
@@ -173,7 +173,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 `npm run verify` 当前覆盖：
 
-- 19 个 JavaScript 文件语法有效。
+- 29 个 JavaScript 文件语法有效。
 - `tests/fixtures/zangli-golden.json` 中的独立来源黄金样本（Shechen 2025、Rikon/Sakya 2019、FPMT）。
 - 历书表结构、按另一种写法展开同一张表的全范围对照、相邻日期推进规则。
 - 节日口径：每个藏历年各年度节日恰好一次且月日正确；重日、缺日、闰月规则。
@@ -190,6 +190,24 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 - 语言跳转（浏览器语言、手动选择、爬虫、非根路径）和各语言 404 页。
 
 独立来源的覆盖范围：历书日期有 2019、2025、2026、2027 四年的样本，其中 2027 年是全年逐日核对。节日、理发吉日和飞幡日都是按藏历月日推算的规则，对所有年份生效，但规则本身只用这三年（理发吉日、飞幡日只用 2027 年）核对过。各项改动的生效范围见 [D019](DECISIONS.md)，待复核的边界情况和对应日期见 [TODO](TODO.md)“只用 2027 年核对的规则”。
+
+`npm run test:e2e`（D029）在真实 Chromium 中检查 `npm run build` 的输出，服务器按 `dist/_redirects` 模拟 Cloudflare Pages：
+
+- 1440×900、390×844 首屏能看到今天卡片和完整月历，无横向滚动，桌面内容宽度不超过 1000px。
+- 三个工具默认收起、互斥展开，年度列表首次打开才生成；翻月不改变今天卡片、不滚动页面、不写浏览器历史。
+- 月历只占一个 Tab 停靠点，方向键 / Home / End / PageUp / PageDown（含 Shift）只移动焦点；Enter 打开详情，Tab 不离开详情，Escape 与浏览器后退关闭后焦点回到原日期；跨午夜刷新后焦点仍在月历。
+- 年月面板的方向键、PageUp / PageDown、Escape 焦点恢复、1951 和 2051 年边界，以及矮窗口（1024×480）里不被裁掉。
+- 四种语言的 `/date/YYYY-MM-DD` 与未知路径（真实 404、对应语言）；越界日期回退并提示；`/zh-tw/` 跳转。
+- 本地存储被禁用时页面、主题切换和详情仍可用。
+- 离线后语言入口和日期链接可用，404 与日期链接不进入缓存。
+
+首次运行：
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
 
 全范围对照与性质测试只能证明解码和规则自洽，不等于历法内容已经逐条与原始历书校验。新增黄金样本必须人工摘录自独立来源并写明页码，不能由 `getZangli()` 输出生成。
 

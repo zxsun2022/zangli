@@ -10,6 +10,10 @@
     "check:generated": "node scripts/check-generated.js",
     "test:calendar": "node scripts/test-calendar.js",
     "test": "node scripts/test-calendar.js && node scripts/test-product.js && node scripts/test-analytics.js",
+    "test:e2e": "npm run build && playwright test",
     "verify": "npm run check:syntax && npm test && npm run check:generated"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }
