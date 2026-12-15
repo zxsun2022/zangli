@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const output = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'dist');
 const publicEntries = [
 	'index.html', '404.html', 'tw', 'en', 'bo', 'widget',
-	'icons', 'css', 'js', 'calendar', 'zangli.js', 'eclipse.js', 'sw.js',
+	'icons', 'downloads/zangli-2027.pdf', 'css', 'js', 'calendar', 'zangli.js', 'eclipse.js', 'sw.js',
 	'manifest.json', 'robots.txt', 'llms.txt', 'sitemap.xml', '_headers', '_redirects',
 	'favicon.ico', 'apple-touch-icon.png'
 ];

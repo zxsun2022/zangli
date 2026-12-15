@@ -29,7 +29,7 @@ const locales = {
 		tibetanYear: label => `${label}年`,
 		highlights: '年度节日与日月食', days: '全年月历', source: '资料来源与口径', otherYears: '其他年份',
 		week: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], monthDays: '当月殊胜日', prev: '上一年', next: '下一年', openCalendar: '在月历中查看',
-		print: '打印或存为 PDF', skip: '跳到全年月历', months: '月份',
+		download: '下载 2027 年月历 PDF', print: '打印或存为 PDF', skip: '跳到全年月历', months: '月份',
 		legend: { festival: '节日', multiplier: '功德增广日', eclipse: '日月食', haircut: '理发吉日', flagAvoid: '飞幡日', repeated: ['重', '重日'], skipped: ['缺', '前一日缺'] },
 		monthCaption: (year, month) => `${year} 年 ${month} 月`,
 		monthParts: (year, month) => [`${year} 年`, `${month} 月`],
@@ -58,7 +58,7 @@ const locales = {
 		tibetanYear: label => `${label}年`,
 		highlights: '年度節日與日月食', days: '全年月曆', source: '資料來源與口徑', otherYears: '其他年份',
 		week: ['週日', '週一', '週二', '週三', '週四', '週五', '週六'], monthDays: '當月殊勝日', prev: '上一年', next: '下一年', openCalendar: '在月曆中查看',
-		print: '列印或存成 PDF', skip: '跳到全年月曆', months: '月份',
+		download: '下載 2027 年月曆 PDF（簡體）', print: '列印或存成 PDF', skip: '跳到全年月曆', months: '月份',
 		legend: { festival: '節日', multiplier: '功德增廣日', eclipse: '日月食', haircut: '理髮吉日', flagAvoid: '飛幡日', repeated: ['重', '重日'], skipped: ['缺', '前一日缺'] },
 		monthCaption: (year, month) => `${year} 年 ${month} 月`,
 		monthParts: (year, month) => [`${year} 年`, `${month} 月`],
@@ -87,7 +87,7 @@ const locales = {
 		tibetanYear: label => label,
 		highlights: 'Major observances and eclipses', days: 'Month by month', source: 'Source and method', otherYears: 'Other years',
 		week: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], monthDays: 'Holy days this month', prev: 'Previous year', next: 'Next year', openCalendar: 'Open in calendar',
-		print: 'Print or save as PDF', skip: 'Skip to the monthly calendars', months: 'Months',
+		download: 'Download 2027 PDF (Simplified Chinese)', print: 'Print or save as PDF', skip: 'Skip to the monthly calendars', months: 'Months',
 		legend: { festival: 'Observances', multiplier: 'Multiplier days', eclipse: 'Eclipses', haircut: 'Hair-cutting day', flagAvoid: 'No prayer flags', repeated: ['+', 'repeated day'], skipped: ['−', 'previous day skipped'] },
 		monthCaption: (year, month) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1))),
 		monthParts: (year, month) => [String(year), new Intl.DateTimeFormat('en-CA', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)))],
@@ -331,7 +331,8 @@ function render(locale, ctx, year) {
 			<div class="year-intro"><div><h1>${escapeHTML(s.heading(year))}</h1>
 			<p class="year-lead">${escapeHTML(s.lead(year, data.tibetanYears, data.losar))}</p>
 			${partial}</div>
-			<p class="year-actions"><button id="printButton" class="secondary-button" type="button" hidden>${s.print}</button></p></div>
+			<p class="year-actions">${year === 2027 ? `<a class="primary-button" href="/downloads/zangli-2027.pdf" download>${s.download}</a>` : ''}
+				<button id="printButton" class="secondary-button" type="button" hidden>${s.print}</button></p></div>
 			<section class="year-section" id="days" aria-labelledby="daysTitle"><h2 id="daysTitle">${s.days}</h2>${monthJump}${legend}${tables}</section>
 			<section class="year-section year-card" aria-labelledby="highlightsTitle"><h2 id="highlightsTitle">${s.highlights}</h2>${highlights}</section>
 			${faqSection}
