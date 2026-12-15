@@ -228,3 +228,15 @@ npm run test:e2e
 ## 访问统计
 
 首页及年份页在打开后自动加载 GA4，不显示统计询问或同意入口，只在页脚用一行小字说明使用 GA4 及其 Cookie。仅正式域名启用；不发送具体查询日期或分享文字，广告相关设置保持关闭。发布前必须在 GA4 数据流关闭增强型衡量，详见 [统计维护说明](ANALYTICS.md)。
+
+## 2027 年下载版月历（D030）
+
+三种公开语言的 2027 年对照表页均可下载简体 PDF，网页打印仍保留。更新日期、节日、日月食、品牌或版式后，在装有苹方、宋体、Georgia 和 Playwright Chromium 的 macOS 上运行：
+
+```bash
+npm run build
+node scripts/render-2027-pdf.js
+npm run test:e2e
+```
+
+制版读取 `dist/data/2027.json`，输出 `downloads/zangli-2027.pdf`，与制版脚本一起提交。检查 14 页、365 个日期链接、五月和八月的六周排版、九月三十日的两个节日及末页汇总。普通构建只复制成品。
