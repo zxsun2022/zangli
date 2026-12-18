@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "百年藏历 - 现代历书",
-  "short_name": "百年藏历",
+  "name": "藏历 Zangli",
+  "short_name": "藏历",
   "description": "1951–2051 公历藏历对照、殊胜日、提醒与反查",
   "start_url": "/",
   "scope": "/",

@@ -56,7 +56,7 @@ const foldIcsLine = line => {
 };
 const lines = [
 	'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//zangli.org//Tibetan Calendar//ZH-CN',
-	'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:百年藏历殊胜日 2026–2030',
+	'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:藏历 Zangli 殊胜日 2026–2030',
 	'X-WR-CALDESC:来自 zangli.org 的藏历节日与日月食；按公历全天事件订阅。'
 ];
 for (const event of events) {

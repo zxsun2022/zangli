@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { renderBrand, renderFavicons } = require('./brand');
+const { siteNames, renderBrand, renderFavicons } = require('./brand');
 const { ASSET_VERSION } = require('./release-config');
 const { analyticsNote } = require('./analytics-note');
 
@@ -21,8 +21,8 @@ const DATA_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
 const CONTACT_EMAIL = 'hello@zangli.org';
 const locales = {
 	'zh-cn': {
-		dir: '', lang: 'zh-CN', intl: 'zh-CN', ogLocale: 'zh_CN', name: '百年藏历', languageLabel: '语言',
-		title: year => `${year} 藏历对照表｜公历藏历逐日对照、殊胜日与节日 - 百年藏历`,
+		dir: '', lang: 'zh-CN', intl: 'zh-CN', ogLocale: 'zh_CN', name: siteNames.zh, languageLabel: '语言',
+		title: year => `${year} 藏历对照表｜公历藏历逐日对照、殊胜日与节日 - ${siteNames.zh}`,
 		heading: year => `${year} 藏历对照表`,
 		description: (year, losar, saka) => `${year} 年公历与藏历逐日对照表${losar ? `，藏历新年 ${losar}` : ''}${saka ? `，萨嘎达瓦 ${saka}` : ''}。含每月殊胜日、日月食、理发吉日与飞幡日，可打印或存为 PDF。`,
 		lead: (year, tibetanYears, losar) => `${year} 年对应藏历${tibetanYears.join('、')}${losar ? `，藏历新年是 ${losar}` : ''}。`,
@@ -50,8 +50,8 @@ const locales = {
 		sourceText: '藏历对照来自《藏历、公历、农历对照百年历书（1951–2050）》。不同寺院、传承或历书的日期可能不同。节日按藏历真实月日标注：年度节日不落在闰月，重日只在第一天标注，缺日的节日提前一天。理发吉日与飞幡日按藏历日期推算，缺日不提前。日月食按北京时间日期归档。'
 	},
 	tw: {
-		dir: 'tw', lang: 'zh-TW', intl: 'zh-TW', ogLocale: 'zh_TW', name: '百年藏曆', languageLabel: '語言',
-		title: year => `${year} 藏曆對照表｜公曆藏曆逐日對照、殊勝日與節日 - 百年藏曆`,
+		dir: 'tw', lang: 'zh-TW', intl: 'zh-TW', ogLocale: 'zh_TW', name: siteNames.tw, languageLabel: '語言',
+		title: year => `${year} 藏曆對照表｜公曆藏曆逐日對照、殊勝日與節日 - ${siteNames.tw}`,
 		heading: year => `${year} 藏曆對照表`,
 		description: (year, losar, saka) => `${year} 年公曆與藏曆逐日對照表${losar ? `，藏曆新年 ${losar}` : ''}${saka ? `，薩嘎達瓦 ${saka}` : ''}。含每月殊勝日、日月食、理髮吉日與飛幡日，可列印或存成 PDF。`,
 		lead: (year, tibetanYears, losar) => `${year} 年對應藏曆${tibetanYears.join('、')}${losar ? `，藏曆新年是 ${losar}` : ''}。`,
@@ -79,7 +79,7 @@ const locales = {
 		sourceText: '藏曆對照來自《藏曆、公曆、農曆對照百年曆書（1951–2050）》。不同寺院、傳承或曆書的日期可能不同。節日按藏曆真實月日標註：年度節日不落在閏月，重日只在第一天標註，缺日的節日提前一天。理髮吉日與飛幡日按藏曆日期推算，缺日不提前。日月食按北京時間日期歸檔。'
 	},
 	en: {
-		dir: 'en', lang: 'en', intl: 'en-CA', ogLocale: 'en_US', name: 'Tibetan Calendar', languageLabel: 'Language',
+		dir: 'en', lang: 'en', intl: 'en-CA', ogLocale: 'en_US', name: siteNames.en, languageLabel: 'Language',
 		title: year => `Tibetan Calendar ${year}: Gregorian–Tibetan dates, Losar and holy days`,
 		heading: year => `Tibetan Calendar ${year}`,
 		description: (year, losar, saka) => `Day-by-day Gregorian–Tibetan calendar for ${year}${losar ? `: Losar on ${losar}` : ''}${saka ? `, Saka Dawa on ${saka}` : ''}. Monthly holy days, eclipses, hair-cutting days and prayer-flag days. Printable.`,
@@ -294,7 +294,7 @@ function render(locale, ctx, year) {
 	const structured = {
 		'@context': 'https://schema.org',
 		'@graph': [
-			{ '@type': 'Dataset', name: s.datasetName(year), description: s.datasetDescription(year), url: canonical, inLanguage: s.lang, temporalCoverage: String(year), isAccessibleForFree: true, license: DATA_LICENSE, isBasedOn: s.sourceBook, creator: { '@type': 'Organization', name: s.name, url: 'https://zangli.org/' }, distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: dataUrl }] },
+			{ '@type': 'Dataset', name: s.datasetName(year), description: s.datasetDescription(year), url: canonical, inLanguage: s.lang, temporalCoverage: String(year), isAccessibleForFree: true, license: DATA_LICENSE, isBasedOn: s.sourceBook, creator: { '@type': 'Organization', name: siteNames.zh, url: 'https://zangli.org/' }, distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: dataUrl }] },
 			...(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) }] : [])
 		]
 	};

@@ -30,7 +30,7 @@ const messages = {
 	installShare: '点浏览器的“分享”按钮', installAddHome: '选择“添加到主屏幕”', installConfirm: '点“添加”完成',
 	installShareToolbar: '点工具栏的“分享”按钮', installAddDock: '选择“添加到程序坞”',
 	installMenu: '打开浏览器菜单', installAndroidAdd: '选择“安装应用”或“添加到主屏幕”',
-	installAddressBar: '点地址栏右侧的安装图标', installDesktopMenu: '或在浏览器菜单中选择“安装百年藏历”',
+	installAddressBar: '点地址栏右侧的安装图标', installDesktopMenu: '或在浏览器菜单中选择“安装藏历 Zangli”',
 	installInAppMenu: '点右上角的“···”', installOpenBrowser: '选择“在浏览器中打开”', installThen: '再按这里的步骤安装',
 	installed: '已安装到桌面', offlineReady: '页面已可离线使用',
 	copied: '日期信息已复制', linkCopied: '分享内容已复制',
@@ -41,8 +41,8 @@ const messages = {
 	gregorian: '公历', tibetan: '藏历', dateBasis: '日期口径',
 	monthTitle: '{year} 年 {month} 月', monthShort: '{month}月', dayShort: '{day}',
 	observance: '殊胜日',
-	icsDescription: '百年藏历：{tibetan}。{detail}',
-	copiedTitle: '百年藏历',
+	icsDescription: '藏历 Zangli：{tibetan}。{detail}',
+	copiedTitle: '藏历 Zangli',
 	themeDark: '切换到深色模式', themeLight: '切换到浅色模式'
 };
 
@@ -59,7 +59,7 @@ const traditionalMessages = {
 	installShare: '點瀏覽器的「分享」按鈕', installAddHome: '選擇「加入主畫面」', installConfirm: '點「新增」完成',
 	installShareToolbar: '點工具列的「分享」按鈕', installAddDock: '選擇「加入程式塢」',
 	installMenu: '打開瀏覽器選單', installAndroidAdd: '選擇「安裝應用程式」或「加入主畫面」',
-	installAddressBar: '點網址列右側的安裝圖示', installDesktopMenu: '或在瀏覽器選單中選擇「安裝百年藏曆」',
+	installAddressBar: '點網址列右側的安裝圖示', installDesktopMenu: '或在瀏覽器選單中選擇「安裝藏曆 Zangli」',
 	installInAppMenu: '點右上角的「···」', installOpenBrowser: '選擇「在瀏覽器中開啟」', installThen: '再按這裡的步驟安裝',
 	installed: '已安裝到桌面', offlineReady: '頁面已可離線使用',
 	copied: '日期資訊已複製', linkCopied: '分享內容已複製',
@@ -70,14 +70,14 @@ const traditionalMessages = {
 	gregorian: '公曆', tibetan: '藏曆', dateBasis: '日期口徑',
 	monthTitle: '{year} 年 {month} 月', monthShort: '{month}月', dayShort: '{day}',
 	observance: '殊勝日',
-	icsDescription: '百年藏曆：{tibetan}。{detail}',
-	copiedTitle: '百年藏曆',
+	icsDescription: '藏曆 Zangli：{tibetan}。{detail}',
+	copiedTitle: '藏曆 Zangli',
 	themeDark: '切換到深色模式', themeLight: '切換到淺色模式'
 };
 
 const englishMessages = {
 	today:'Today',localBasis:'Device-local date',beijingBasis:'Beijing date',lookupNote:'Gregorian date used to query the published crosswalk',
-	discrepancy:'Your local date is {local}; the Beijing date is {beijing}. This page is using “{basis}.”',basisCompact:'{basis} · {zone}',nextIn:'In {days} days',nextTomorrow:'Tomorrow',noNext:'No later observance was found in the supported range',noEvents:'No matching dates this year.',yearTitle:'{year}',exportYear:'Download {year} .ics',skippedEarly:'Skipped day, one day early',repeated:'Repeated day',skipped:'Skipped day',leapMonth:'Leap month',localEclipse:'Your time zone',beijingEclipse:'Beijing time',eclipseArchive:'Eclipses are filed by Beijing date. Visibility and local contact times depend on location.',calendarExported:'Calendar file created',reminderExported:'Reminder file created; import it into your calendar',installShare:'Tap the browser’s Share button',installAddHome:'Choose “Add to Home Screen”',installConfirm:'Tap “Add”',installShareToolbar:'Click Share in the toolbar',installAddDock:'Choose “Add to Dock”',installMenu:'Open the browser menu',installAndroidAdd:'Choose “Install app” or “Add to Home screen”',installAddressBar:'Click the install icon at the right of the address bar',installDesktopMenu:'Or choose “Install Tibetan Calendar” in the browser menu',installInAppMenu:'Tap “···” in the top-right corner',installOpenBrowser:'Choose “Open in browser”',installThen:'Then follow these steps again',installed:'Installed',offlineReady:'Offline access is ready',copied:'Date details copied',linkCopied:'Share text copied',outOfRangeNotice:'Date is outside the supported range (1951-01-08 to 2051-02-11)',shiftedObservance:'{title}: Tibetan day {day} is skipped this month, so it is observed one day early',festival:'Observance',multiplier:'Multiplier day',eclipse:'Eclipse',haircut:'Hair-cutting day',yearTableLink:'Full {year} Tibetan calendar →',flagAvoid:'No prayer flags',flagAvoidNote:'Not a day for hanging prayer flags',gregorian:'Gregorian',tibetan:'Tibetan',dateBasis:'Date basis',monthTitle:'{month} {year}',monthShort:'Month {month}',dayShort:'Day {day}',observance:'Observance',icsDescription:'Tibetan calendar: {tibetan}. {detail}',copiedTitle:'Tibetan Calendar',themeDark:'Switch to dark mode',themeLight:'Switch to light mode'
+	discrepancy:'Your local date is {local}; the Beijing date is {beijing}. This page is using “{basis}.”',basisCompact:'{basis} · {zone}',nextIn:'In {days} days',nextTomorrow:'Tomorrow',noNext:'No later observance was found in the supported range',noEvents:'No matching dates this year.',yearTitle:'{year}',exportYear:'Download {year} .ics',skippedEarly:'Skipped day, one day early',repeated:'Repeated day',skipped:'Skipped day',leapMonth:'Leap month',localEclipse:'Your time zone',beijingEclipse:'Beijing time',eclipseArchive:'Eclipses are filed by Beijing date. Visibility and local contact times depend on location.',calendarExported:'Calendar file created',reminderExported:'Reminder file created; import it into your calendar',installShare:'Tap the browser’s Share button',installAddHome:'Choose “Add to Home Screen”',installConfirm:'Tap “Add”',installShareToolbar:'Click Share in the toolbar',installAddDock:'Choose “Add to Dock”',installMenu:'Open the browser menu',installAndroidAdd:'Choose “Install app” or “Add to Home screen”',installAddressBar:'Click the install icon at the right of the address bar',installDesktopMenu:'Or choose “Install Zangli” in the browser menu',installInAppMenu:'Tap “···” in the top-right corner',installOpenBrowser:'Choose “Open in browser”',installThen:'Then follow these steps again',installed:'Installed',offlineReady:'Offline access is ready',copied:'Date details copied',linkCopied:'Share text copied',outOfRangeNotice:'Date is outside the supported range (1951-01-08 to 2051-02-11)',shiftedObservance:'{title}: Tibetan day {day} is skipped this month, so it is observed one day early',festival:'Observance',multiplier:'Multiplier day',eclipse:'Eclipse',haircut:'Hair-cutting day',yearTableLink:'Full {year} Tibetan calendar →',flagAvoid:'No prayer flags',flagAvoidNote:'Not a day for hanging prayer flags',gregorian:'Gregorian',tibetan:'Tibetan',dateBasis:'Date basis',monthTitle:'{month} {year}',monthShort:'Month {month}',dayShort:'Day {day}',observance:'Observance',icsDescription:'Zangli: {tibetan}. {detail}',copiedTitle:'Zangli',themeDark:'Switch to dark mode',themeLight:'Switch to light mode'
 };
 
 const tibetanMessages = {
