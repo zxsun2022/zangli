@@ -243,7 +243,24 @@ assert.ok(app.includes('function isPickerMonthSupported(year, month)'), 'Months 
 assert.ok(style.includes('.period-picker.bottom-sheet {'), 'On phones the picker should open as a bottom sheet');
 assert.ok(app.includes('dayNotesHTML(zangli)') && app.includes("msg('flagAvoidNote')"), 'Hair-cutting and prayer-flag notes should be shown with the date');
 assert.ok(read('sitemap.xml').includes('<loc>https://zangli.org/tw/2027/</loc>') && read('sitemap.xml').includes('<loc>https://zangli.org/en/1951/</loc>') && !read('sitemap.xml').includes('/bo/'), 'The sitemap should list the public year pages');
-assert.ok(read('tw/index.html').includes('<title>藏曆查詢｜今日藏曆、公曆藏曆對照表與殊勝日 - 百年藏曆</title>') && read('tw/index.html').includes('content="今天藏曆幾號？') && read('index.html').includes('<title>藏历查询｜今日藏历、公历藏历对照表与殊胜日 - 百年藏历</title>'), 'Chinese home titles should lead with 藏曆 and cover 今日藏曆 / 對照表 queries');
+for (const [file, name] of [['index.html', '藏历 Zangli'], ['tw/index.html', '藏曆 Zangli'], ['en/index.html', 'Zangli']]) {
+	const html = read(file);
+	const manifest = JSON.parse(read(file.replace('index.html', 'manifest.json')));
+	assert.equal(manifest.name, name);
+	assert.equal(manifest.short_name, name.split(' ')[0]);
+	const schemas = Array.from(html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs), match => JSON.parse(match[1]));
+	const sites = schemas.filter(item => item['@type'] === 'WebSite');
+	assert.equal(sites.length, file === 'index.html' ? 1 : 0);
+	if (sites.length) {
+		assert.equal(sites[0].name, name);
+		assert.equal(sites[0].url, 'https://zangli.org/');
+		assert.ok(sites[0].alternateName.includes('Zangli'));
+	}
+	assert.equal(schemas.find(item => item['@type'] === 'WebApplication').name, name);
+	assert.ok(html.includes(`property="og:site_name" content="${name}"`));
+	assert.ok(html.includes(`<strong>${name}</strong>`));
+}
+assert.ok(read('tw/index.html').includes('<title>藏曆查詢｜今日藏曆、公曆藏曆對照表與殊勝日</title>') && read('tw/index.html').includes('content="今天藏曆幾號？') && read('index.html').includes('<title>藏历查询｜今日藏历、公历藏历对照表与殊胜日</title>'), 'Chinese home titles should lead with 藏曆 and cover 今日藏曆 / 對照表 queries');
 assert.ok(read('tw/index.html').includes('<a id="footerTableLink" href="/tw/2026/">2026 藏曆對照表</a>') && !read('bo/index.html').includes('annualTableLink'), 'Home pages should link to the release year table, except the hidden Tibetan beta');
 assert.ok(app.includes('function updateFooterTableLink()') && app.includes('updateFooterTableLink();'), 'The footer year-table link should follow today’s year, not only the release year');
 assert.ok(app.includes(`zangli.haircut ? '<i class="haircut-marker"></i>' : ''`) && read('index.html').includes('<i class="legend-dot haircut-marker"></i>理发吉日') && read('tw/index.html').includes('理髮吉日</span></p>'), 'The month calendar should mark hair-cutting days and explain the mark in its legend');
@@ -371,6 +388,9 @@ assert.ok(!/<script(?![^>]*src=)|<style/i.test(read('zh-tw/index.html')), 'Legac
 		const index = JSON.parse(fs.readFileSync(path.join(out, 'data', 'index.json'), 'utf8'));
 		assert.equal(index.years.length, 101);
 		const data2027 = JSON.parse(fs.readFileSync(path.join(out, 'data', '2027.json'), 'utf8'));
+		assert.ok(read('llms.txt').startsWith('# 藏历 Zangli '));
+		assert.equal(index.attribution, 'zangli.org (藏历 Zangli)');
+		assert.equal(data2027.attribution, index.attribution);
 		const day = date => data2027.days.find(item => item.date === date);
 		assert.equal(data2027.days.length, 365);
 		assert.deepEqual(day('2027-02-07').observances, ['losar']);
@@ -390,6 +410,7 @@ assert.ok(!/<script(?![^>]*src=)|<style/i.test(read('zh-tw/index.html')), 'Legac
 		assert.deepEqual(ld['@graph'].map(node => node['@type']), ['Dataset', 'FAQPage']);
 		assert.equal(ld['@graph'][0].license, 'https://creativecommons.org/licenses/by/4.0/', 'Dataset structured data should name its license (Search Console: Missing field "license")');
 		assert.equal(data2027.license, ld['@graph'][0].license, 'Data files should carry the same license as the Dataset markup');
+		assert.equal(ld['@graph'][0].creator.name, '藏历 Zangli', 'Every language should name the zangli.org root with the one site name the home page declares (D031)');
 		assert.ok(yearPage.includes('<dd>2027年2月7日（星期日），藏曆正月初一。</dd>') && yearPage.includes('<link rel="alternate" type="application/json" href="/data/2027.json">'), 'Year pages should answer festival dates in plain text and point to their data');
 		assert.ok(fs.readFileSync(path.join(out, '1977', 'index.html'), 'utf8').includes('藏历十二月三十（原日为缺日，提前一天）'), 'A Losar moved for a skipped day should say so');
 		// R1：FAQ 里“从哪天起是新的藏历年”必须与逐日数据的年份切换日一致，而不是藏历新年节日的日期（1977 年两者相差一天）。

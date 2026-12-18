@@ -1,8 +1,11 @@
 // 独立制版，先 npm run build，再在 macOS 手动运行并复核。
 const { chromium } = require('playwright');
 const fs = require('fs');
+const { siteNames } = require('./brand');
 const data = require('../dist/data/2027.json');
-const seal = fs.readFileSync('icons/seal.svg', 'utf8');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const seal = fs.readFileSync(path.join(root, 'icons', 'seal.svg'), 'utf8');
 const ink = '#302820', red = '#942f27';
 const mountain=`<svg width="100%" height="100%" viewBox="0 0 390 80" fill="none" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="242" cy="29" r="17" fill="#c36244"/>
@@ -18,11 +21,11 @@ const mountain=`<svg width="100%" height="100%" viewBox="0 0 390 80" fill="none"
 let dates=['初','十','廿'],nums='一二三四五六七八九'
 let lunar=n=>n===30?'三十':n===20?'二十':n===10?'初十':dates[Math.floor(n/10)]+nums[n%10-1]
 const names={'saka-dawa':'萨嘎达瓦节','buddha-birth':'佛陀诞辰','chokhor':'初转法轮日','buddha-conception':'佛陀入胎日','lhabab':'天降日',shakyamuni:'释迦牟尼佛节日',chenrezig:'观音菩萨节日',kshitigarbha:'地藏王菩萨节日'}
-let html=`<!DOCTYPE html><meta charset=utf-8><title>2027 年藏历月历 · 百年藏历</title><style>
+let html=`<!DOCTYPE html><meta charset=utf-8><title>2027 年藏历月历 · ${siteNames.zh}</title><style>
 @page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact}body{margin:0}section{break-after:page;width:297mm;height:209.8mm;padding:9mm 12mm 7mm;color:${ink};font:10pt 'PingFang SC';background:#fffefa}header{display:flex;align-items:center;height:28mm;position:relative;justify-content:space-between;padding-bottom:4mm}
 .art{position:absolute;width:116mm;height:24mm;bottom:0;left:86mm;overflow:hidden}
 h1{font: bold 25pt 'Songti SC';margin:0 0 4pt;line-height:1.2}h1 b{font:30pt Georgia;color:${red}}h1 i{font:24pt Georgia}small{font:10pt 'PingFang SC';color:#64564a}
-.brand{display:flex;gap:9pt;align-items:center;font:bold 16pt 'Songti SC';letter-spacing:2pt;color:${red};text-decoration:none}
+.brand{display:flex;gap:9pt;align-items:center;font:bold 16pt Georgia,'Songti SC',serif;letter-spacing:.2pt;white-space:nowrap;color:${red};text-decoration:none}
 .brand svg{width:33pt;height:33pt}
 .brand span{display:block;font:10pt Georgia;letter-spacing:1pt;color:#625341;margin-top:3pt}
 main{display:grid;grid-template-columns:repeat(7,1fr);border-top:1.2pt solid ${red};border-bottom:1pt solid #a88d65}
@@ -70,7 +73,7 @@ h2{font:bold 16pt 'Songti SC';color:${red};margin:0 0 4mm}
 .note{line-height:1.9;color:#625341;margin-top:6mm;font-size:10pt}
 </style>`;
 
-const brand = `<a class="brand" href="https://zangli.org/2027/">${seal}<div>百年藏历<span>zangli.org</span></div></a>`;
+const brand = `<a class="brand" href="https://zangli.org/2027/">${seal}<div>${siteNames.zh}<span>zangli.org</span></div></a>`;
 const header = (title, subtitle) => `<header><div><h1>${title}</h1><small>${subtitle}</small></div><div class="art">${mountain}</div>${brand}</header>`;
 const monthName = t => (t.leapMonth ? '闰' : '') + '正 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ')[t.month - 1] + '月';
 const annual = r => r.observances?.find(id => data.observances[id].annual);
@@ -145,7 +148,7 @@ async function render() {
 		// 保持元数据等长，保留交叉引用表偏移量。
 		const stamp = data.version.slice(0, 8) + '000000';
 		const content = pdf.toString('latin1').replace(/(\/(?:CreationDate|ModDate) \(D:)\d{14}/g, (_, prefix) => prefix + stamp);
-		fs.writeFileSync('downloads/zangli-2027.pdf', content, 'latin1');
+		fs.writeFileSync(path.join(root, 'downloads', 'zangli-2027.pdf'), content, 'latin1');
 	} finally {
 		await browser.close();
 	}

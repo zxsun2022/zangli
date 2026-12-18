@@ -6,6 +6,8 @@ const path = require('path');
 const { ASSET_VERSION } = require('./release-config');
 const { runtime, FIRST_YEAR, LAST_YEAR, yearHref } = require('./generate-year-pages');
 
+const { siteNames } = require('./brand');
+const ATTRIBUTION = `zangli.org (${siteNames.zh})`;
 const SITE = 'https://zangli.org';
 const DATA_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
 const LANGUAGES = [['zh-CN', 'zh-cn'], ['zh-TW', 'tw'], ['en', 'en']];
@@ -74,12 +76,12 @@ function buildYear(contexts, year) {
 	}
 	return {
 		year,
-		description: `Day-by-day Gregorian–Tibetan calendar for ${year} from zangli.org (百年藏曆).`,
+		description: `Day-by-day Gregorian–Tibetan calendar for ${year} from ${ATTRIBUTION}.`,
 		pages: Object.fromEntries(LANGUAGES.map(([tag, locale]) => [tag, `${SITE}${yearHref(locale, year)}`])),
 		documentation: `${SITE}/llms.txt`,
 		version: ASSET_VERSION,
 		license: DATA_LICENSE,
-		attribution: 'zangli.org (百年藏曆)',
+		attribution: ATTRIBUTION,
 		rules: RULES,
 		fields: {
 			'tibetan.year': 'key into tibetanYears (element-animal year)',
@@ -108,13 +110,13 @@ function generateYearData(outputRoot) {
 		years.push({ year, url: `${SITE}/data/${year}.json` });
 	}
 	const index = {
-		name: '百年藏曆 Tibetan Calendar data',
+		name: `${siteNames.zh} Tibetan Calendar data`,
 		description: 'Gregorian–Tibetan date crosswalk with observances, eclipses, hair-cutting and prayer-flag days, one file per Gregorian year.',
 		coverage: { from: '1951-01-08', to: '2051-02-11' },
 		documentation: `${SITE}/llms.txt`,
 		version: ASSET_VERSION,
 		license: DATA_LICENSE,
-		attribution: 'zangli.org (百年藏曆)',
+		attribution: ATTRIBUTION,
 		rules: RULES,
 		years
 	};

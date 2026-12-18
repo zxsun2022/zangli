@@ -12,6 +12,8 @@ test-results/
 playwright-report/
 
 # Local and generated files
+/.claude/launch.json
+/output/pdf/
 ctrc-uchen.ttf
 test.html
 new_zangli.js

@@ -9,6 +9,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 		test('today card and the whole calendar fit in the first screen', async ({ page }) => {
 			const errors = watchErrors(page);
 			await openHome(page);
+			await expect(page.locator('.brand')).toHaveAccessibleName('藏历 Zangli');
 			await expect(page.locator('#selectedDayContent')).toContainText('2027');
 			await expect(cell(page, TODAY)).toHaveClass(/today/);
 			const box = await page.locator('.calendar-table').boundingBox();

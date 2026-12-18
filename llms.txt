@@ -1,4 +1,4 @@
-# 百年藏曆 Tibetan Calendar (zangli.org)
+# 藏历 Zangli Tibetan Calendar (zangli.org)
 
 > Free Gregorian–Tibetan calendar for 1951-01-08 to 2051-02-11: today's Tibetan date, monthly holy days (Buddhist observance days), annual festivals such as Losar and Saka Dawa, solar and lunar eclipses, traditional hair-cutting days and no-prayer-flag days. Available in Traditional Chinese, Simplified Chinese and English.
 

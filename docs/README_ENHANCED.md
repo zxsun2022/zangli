@@ -1,10 +1,10 @@
-# 百年藏历：项目与维护指南
+# 藏历 Zangli：项目与维护指南
 
-本文档描述 2026-10-26 的当前实现。它替代本文件早期关于“美化版”、横屏优先、渐变背景和未来再添加 PWA/英文版的说明。
+本文档描述 2026-12-17 的当前实现。它替代本文件早期关于“美化版”、横屏优先、渐变背景和未来再添加 PWA/英文版的说明。
 
 ## 1. 项目定位与当前状态
 
-百年藏历是一个直接部署到静态托管平台的原生 JavaScript 应用。它不使用前端框架，也没有运行时依赖。Node.js 只用于生成页面、订阅文件和运行验证。
+藏历 Zangli 是一个直接部署到静态托管平台的原生 JavaScript 应用。它不使用前端框架，也没有运行时依赖。Node.js 只用于生成页面、订阅文件和运行验证。
 
 当前状态：
 
@@ -240,3 +240,13 @@ npm run test:e2e
 ```
 
 制版读取 `dist/data/2027.json`，输出 `downloads/zangli-2027.pdf`，与制版脚本一起提交。检查 14 页、365 个日期链接、五月和八月的六周排版、九月三十日的两个节日及末页汇总。普通构建只复制成品。
+
+## 站名与品牌（D031）
+
+站名由 `scripts/brand.js` 的 `siteNames` 维护。仅根首页声明 WebSite，保留各语言的 WebApplication；年份页 Dataset 的 `creator` 统一用简体站名。更新品牌时同步检查安装清单、分享文案、订阅和 PDF。安装清单的 `name` 与页眉一致，`short_name` 用各语言的桌面短名称。年度 JSON 和 `llms.txt` 采用简体主站署名。
+
+分享卡片 `icons/og-card.png` 与 PDF 一样随源码提交。在装有宋体、苹方、Georgia 和 Playwright Chromium 的 macOS 上运行：
+
+```bash
+node scripts/render-share-card.js
+```
