@@ -348,6 +348,8 @@
 
 ## D031：站名改为「藏历 Zangli」（2026-12-17，已接受）
 
-为避免与同名站点混淆，原「百年藏历」更名为「藏历 Zangli」，繁体为「藏曆 Zangli」，英文为「Zangli」。沿用 D027 的方印和域名。中文首页标题保留查询主题，去掉旧品牌后缀。
+为避免与同名站点混淆，原「百年藏历」更名为「藏历 Zangli」，繁体为「藏曆 Zangli」，英文为「Zangli」。沿用 D027 的方印和域名。中文首页标题保留查询主题，结尾换成新站名（见下方修订）。
 
 按 [Google 网站名称指南](https://developers.google.com/search/docs/appearance/site-names?hl=zh-cn)，只在根首页增加 WebSite 声明，并保留 WebApplication。搜索引擎自行决定展示名称。安装、分享、订阅、年度数据和 2027 年 PDF 同步署名，订阅地址及事件 UID 不变。为减少桌面图标下的截断，简繁体安装清单的 short_name 分别用「藏历」「藏曆」，英文用「Zangli」。llms.txt 与年度数据统一按根首页署名。
+
+**修订（2026-12-18）**　上线后 Google 搜索结果把站名显示为「zangli.org」，即 alternateName 的最后一项。Google 的网站名称指南要求首页的 `<title>`、标题元素与 WebSite 声明一致，而当时首页标题和 h1 都不含站名。因此简繁体首页标题结尾恢复为「- 藏历 Zangli」「- 藏曆 Zangli」，h1 与分享标题随之变化。英文首页标题不变（站名只在根域名生效）。「藏历」是通用词，Google 仍可能继续显示域名；保留 `zangli.org` 作为最后的备选名。

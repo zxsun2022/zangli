@@ -243,7 +243,7 @@ npm run test:e2e
 
 ## 站名与品牌（D031）
 
-站名由 `scripts/brand.js` 的 `siteNames` 维护。仅根首页声明 WebSite，保留各语言的 WebApplication；年份页 Dataset 的 `creator` 统一用简体站名。更新品牌时同步检查安装清单、分享文案、订阅和 PDF。安装清单的 `name` 与页眉一致，`short_name` 用各语言的桌面短名称。年度 JSON 和 `llms.txt` 采用简体主站署名。
+站名由 `scripts/brand.js` 的 `siteNames` 维护。仅根首页声明 WebSite，保留各语言的 WebApplication；简繁体首页标题以站名结尾，与 WebSite 声明保持一致；年份页 Dataset 的 `creator` 统一用简体站名。更新品牌时同步检查安装清单、分享文案、订阅和 PDF。安装清单的 `name` 与页眉一致，`short_name` 用各语言的桌面短名称。年度 JSON 和 `llms.txt` 采用简体主站署名。
 
 分享卡片 `icons/og-card.png` 与 PDF 一样随源码提交。在装有宋体、苹方、Georgia 和 Playwright Chromium 的 macOS 上运行：
 

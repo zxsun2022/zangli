@@ -1,10 +1,10 @@
-const CACHE_NAME = 'zangli-20261217-1';
+const CACHE_NAME = 'zangli-20261218-1';
 const APP_SHELL = [
 	'/', '/tw/', '/en/', '/bo/', '/widget/',
-	'/css/style.css?v=20261217-1', '/css/widget.css?v=20261217-1', '/js/i18n-data.js?v=20261217-1', '/js/i18n.js?v=20261217-1',
-	'/js/analytics.js?v=20261217-1', '/js/langDetect.js?v=20261217-1', '/js/app.js?v=20261217-1', '/js/widget.js?v=20261217-1', '/zangli.js?v=20261217-1', '/eclipse.js?v=20261217-1',
-	'/icons/seal.svg?v=20261217-1', '/favicon.ico?v=20261217-1', '/apple-touch-icon.png?v=20261217-1',
-	'/manifest.json?v=20261217-1', '/tw/manifest.json?v=20261217-1', '/en/manifest.json?v=20261217-1', '/bo/manifest.json?v=20261217-1',
+	'/css/style.css?v=20261218-1', '/css/widget.css?v=20261218-1', '/js/i18n-data.js?v=20261218-1', '/js/i18n.js?v=20261218-1',
+	'/js/analytics.js?v=20261218-1', '/js/langDetect.js?v=20261218-1', '/js/app.js?v=20261218-1', '/js/widget.js?v=20261218-1', '/zangli.js?v=20261218-1', '/eclipse.js?v=20261218-1',
+	'/icons/seal.svg?v=20261218-1', '/favicon.ico?v=20261218-1', '/apple-touch-icon.png?v=20261218-1',
+	'/manifest.json?v=20261218-1', '/tw/manifest.json?v=20261218-1', '/en/manifest.json?v=20261218-1', '/bo/manifest.json?v=20261218-1',
 	'/icons/seal-192.png', '/icons/seal-512.png'
 ];
 

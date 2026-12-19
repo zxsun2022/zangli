@@ -260,7 +260,7 @@ for (const [file, name] of [['index.html', '藏历 Zangli'], ['tw/index.html', '
 	assert.ok(html.includes(`property="og:site_name" content="${name}"`));
 	assert.ok(html.includes(`<strong>${name}</strong>`));
 }
-assert.ok(read('tw/index.html').includes('<title>藏曆查詢｜今日藏曆、公曆藏曆對照表與殊勝日</title>') && read('tw/index.html').includes('content="今天藏曆幾號？') && read('index.html').includes('<title>藏历查询｜今日藏历、公历藏历对照表与殊胜日</title>'), 'Chinese home titles should lead with 藏曆 and cover 今日藏曆 / 對照表 queries');
+assert.ok(read('tw/index.html').includes('<title>藏曆查詢｜今日藏曆、公曆藏曆對照表與殊勝日 - 藏曆 Zangli</title>') && read('tw/index.html').includes('content="今天藏曆幾號？') && read('index.html').includes('<title>藏历查询｜今日藏历、公历藏历对照表与殊胜日 - 藏历 Zangli</title>'), 'Chinese home titles should lead with 藏曆 and cover 今日藏曆 / 對照表 queries');
 assert.ok(read('tw/index.html').includes('<a id="footerTableLink" href="/tw/2026/">2026 藏曆對照表</a>') && !read('bo/index.html').includes('annualTableLink'), 'Home pages should link to the release year table, except the hidden Tibetan beta');
 assert.ok(app.includes('function updateFooterTableLink()') && app.includes('updateFooterTableLink();'), 'The footer year-table link should follow today’s year, not only the release year');
 assert.ok(app.includes(`zangli.haircut ? '<i class="haircut-marker"></i>' : ''`) && read('index.html').includes('<i class="legend-dot haircut-marker"></i>理发吉日') && read('tw/index.html').includes('理髮吉日</span></p>'), 'The month calendar should mark hair-cutting days and explain the mark in its legend');
