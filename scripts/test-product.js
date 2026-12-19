@@ -118,6 +118,10 @@ assert.equal(languageRedirect({ languages: ['zh-CN'], stored: 'en' }), '/en/', '
 assert.equal(languageRedirect({ languages: ['en-US'], stored: 'tw' }), '/tw/', 'A language chosen by hand should win over the browser language');
 assert.equal(languageRedirect({ languages: ['en-US'], stored: 'zh-cn' }), null, 'Choosing Simplified Chinese should keep the root entry');
 assert.equal(languageRedirect({ languages: ['en-US'], userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }), null, 'Crawlers should index the address they requested');
+assert.equal(languageRedirect({ languages: ['en-US'], userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)' }), null, 'Search Console live inspection and Rich Results Test should stay on the root page');
+assert.equal(languageRedirect({ languages: ['en-US'], userAgent: 'Mozilla/5.0 (compatible; GoogleOther)' }), null, 'GoogleOther should stay on the requested address');
+assert.equal(languageRedirect({ languages: ['en-US'], userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Claude-User/1.0' }), null, 'AI search citation fetchers should stay on the requested address');
+assert.equal(languageRedirect({ languages: ['en-US'], userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; Perplexity-User/1.0' }), null, 'Perplexity live fetcher should stay on the requested address');
 assert.equal(languageRedirect({ languages: ['en-US'], userAgent: 'Mozilla/5.0 (compatible; Baiduspider/2.0)' }), null, 'Crawlers should index the address they requested');
 assert.equal(languageRedirect({ pathname: '/en/', languages: ['zh-CN'], stored: 'tw' }), null, 'An explicit language path is never redirected');
 assert.equal(languageRedirect({ pathname: '/date/2026-11-12', languages: ['en-US'] }), null, 'Shared date links keep their language');

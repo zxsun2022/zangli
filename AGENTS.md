@@ -4,7 +4,7 @@
 
 ## 当前快照
 
-- 快照日期：2026-12-17。
+- 快照日期：2026-12-19。
 - 站名（D031）：藏历 Zangli，繁体为藏曆 Zangli，英文为 Zangli。仅根首页输出 WebSite 声明；简繁体首页标题以「- 藏历 Zangli」「- 藏曆 Zangli」结尾。
 - 历法核心：2026-10-26 按[审计报告](docs/audits/CALENDAR_CORE_AUDIT_2026-10-26.md)修复节日口径、输入与日序计算、日月食时间尺度，见 `docs/DECISIONS.md` D011–D014。
 - 界面基线（D015）：最大内容宽度 1000px（D003）；首屏卡片始终是“今天”，下一殊胜日从明天起找；年度殊胜日、藏历反查和计算口径默认收起，年度列表首次打开时才生成。
@@ -18,7 +18,7 @@
 - AI 入口（D023）：根目录 `llms.txt`；`npm run build` 另生成 `/data/YYYY.json`（逐日藏历数据）与 `/data/index.json`；年份页带“常见问题”和 JSON-LD（FAQPage、Dataset）。
 - 访问统计（D024、D026）：首页和年份页自动启用 GA4；不显示询问或同意入口，页脚只有一行使用说明。发布前必须关闭 GA4 增强型衡量，见 `docs/ANALYTICS.md`。
 - 品牌与全站审查（D027、D028）：页眉统一展示藏文乌金体「ལོ」朱红方印与 `zangli.org` 域名，浏览器标签页启用矢量 SVG 图标，PWA 拆分圆角 `any` 与铺满 `maskable` 图标；按 [2026-12-01 综合评审报告](docs/audits/PROJECT_REVIEW_2026-12-01.md)修复繁体词表、订阅 `.ics` 日月食标题、反查跨年与闰月缺日边界、跨午夜自动刷新及 `/zh-tw/` 301 / CSP 一致性。
-- 资源版本：`20261218-1`（`scripts/release-config.js`）。
+- 资源版本：`20261219-1`（`scripts/release-config.js`）。
 - 日月食数据：全部 495 条与 NASA 目录逐条配对（`tests/fixtures/eclipse-nasa.json`），TD 相差不超过 1 秒。
 - 已验证视口：1440×900 与 390×844，日期摘要和完整月历均能进入首屏。
 - 当前技术：无框架原生 JavaScript、HTML、CSS、Service Worker；Node.js 只用于生成和测试。唯一的开发依赖是 Playwright（D029、D030），用于 PDF 制版和 `npm run test:e2e`。
