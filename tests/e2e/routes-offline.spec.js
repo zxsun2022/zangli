@@ -38,6 +38,27 @@ test('/zh-tw/ redirects to /tw/', async ({ page }) => {
 	expect(response.request().redirectedFrom()).not.toBeNull();
 });
 
+test('Google-InspectionTool with en-US locale stays on root home page and sees WebSite schema', async ({ browser }) => {
+	const context = await browser.newContext({
+		locale: 'en-US',
+		userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)'
+	});
+	const page = await context.newPage();
+	const errors = watchErrors(page);
+	await openHome(page, '/');
+	expect(new URL(page.url()).pathname).toBe('/');
+	await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+	await expect(page).toHaveTitle(/藏历 Zangli$/);
+	const webSiteName = await page.evaluate(() => {
+		const scripts = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
+		const schemas = scripts.map(node => JSON.parse(node.textContent));
+		return schemas.find(item => item['@type'] === 'WebSite')?.name || null;
+	});
+	expect(webSiteName).toBe('藏历 Zangli');
+	expect(errors).toEqual([]);
+	await context.close();
+});
+
 test('works when local storage is blocked', async ({ page }) => {
 	const errors = watchErrors(page);
 	await page.addInitScript(() => {

@@ -13,8 +13,9 @@
 	}
 
 	if (pathname !== '/' && pathname !== '/index.html') return;
-	// 搜索引擎爬虫的浏览器语言通常是 en-US。让它留在所请求的地址，否则简体首页会被当成跳转到 /en/ 的页面。
-	if (/bot|crawl|spider|slurp|bingpreview/i.test(navigator.userAgent || '')) return;
+	// 搜索引擎爬虫、Search Console 实时检测工具与 AI 检索代理的浏览器语言通常是 en-US。
+	// 让它们留在所请求的地址，否则根首页会被客户端重定向到 /en/（丢失根首页标题与 WebSite 声明）。
+	if (/bot|crawl|spider|slurp|bingpreview|google-inspectiontool|googleother|google-extended|chatgpt-user|claude-user|perplexity-user/i.test(navigator.userAgent || '')) return;
 
 	let preference = '';
 	try { preference = localStorage.getItem('zangli-language') || ''; } catch (error) {}
