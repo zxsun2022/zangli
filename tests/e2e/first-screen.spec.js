@@ -10,7 +10,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 			const errors = watchErrors(page);
 			await openHome(page);
 			await expect(page.locator('.brand')).toHaveAccessibleName('藏历 Zangli');
-			await expect(page.locator('#selectedDayContent')).toContainText('2027');
+			await expect(page.locator('#selectedDay')).toContainText('2027');
 			await expect(cell(page, TODAY)).toHaveClass(/today/);
 			const box = await page.locator('.calendar-table').boundingBox();
 			expect(box.y).toBeGreaterThanOrEqual(0);
@@ -62,18 +62,41 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 			await expect(cell(page, TODAY)).toHaveClass(/today/);
 		});
 
+		// D032：桌面端印记与事件名同一行（最多两行），手机端只留印记圆点。
 		test('event names in cells follow the viewport rule', async ({ page }) => {
 			await openHome(page);
-			const eventCell = page.locator('.calendar-table td[data-date].has-festival, .calendar-table td[data-date].has-eclipse').first();
-			const name = eventCell.locator('.cell-event');
+			const eventCell = cell(page, TODAY);
+			const names = eventCell.locator('.cell-event');
 			if (viewport.width < 768) {
-				await expect(name, 'no long event names on mobile').toBeHidden();
+				await expect(names.first(), 'no long event names on mobile').toBeHidden();
+				await expect(eventCell.locator('.cell-markers')).toBeVisible();
 			} else {
-				await expect(name).toBeVisible();
-				const text = await name.boundingBox();
-				const markers = await eventCell.locator('.cell-markers').boundingBox();
-				expect(markers.y, 'markers sit on their own line below the name').toBeGreaterThanOrEqual(text.y + text.height - 1);
+				await expect(names, 'the observance and the eclipse each get a line').toHaveCount(2);
+				for (const line of await names.all()) {
+					const mark = await line.locator('i').boundingBox();
+					const text = await line.locator('span').boundingBox();
+					expect(mark.x + mark.width, 'mark sits before its name').toBeLessThanOrEqual(text.x);
+					expect(Math.abs(mark.y + mark.height / 2 - (text.y + text.height / 2)), 'mark and name share a line').toBeLessThan(3);
+				}
+				await expect(eventCell.locator('.cell-markers')).toBeHidden();
 			}
+			const box = await eventCell.boundingBox();
+			const lastLine = await eventCell.locator(viewport.width < 768 ? '.cell-markers' : '.cell-event').last().boundingBox();
+			expect(lastLine.y + lastLine.height, 'cell content stays inside the cell').toBeLessThanOrEqual(box.y + box.height);
+		});
+
+		test('hair-cutting days stay hidden until the legend toggle turns them on', async ({ page }) => {
+			await openHome(page);
+			const ring = viewport.width < 768 ? '.cell-markers .haircut-marker' : '.cell-haircut';
+			const marks = page.locator(`.calendar-table ${ring}`);
+			expect(await marks.count()).toBeGreaterThan(0);
+			await expect(marks.first()).toBeHidden();
+			await page.click('#haircutToggle');
+			await expect(page.locator('#haircutToggle')).toHaveAttribute('aria-pressed', 'true');
+			await expect(marks.first()).toBeVisible();
+			await page.reload();
+			await expect(page.locator('#haircutToggle'), 'the choice is remembered').toHaveAttribute('aria-pressed', 'true');
+			await expect(marks.first()).toBeVisible();
 		});
 	});
 }

@@ -65,21 +65,21 @@ assert.equal(dayIn('Asia/Shanghai'), '2026-07-16');
 for (const [file, language] of [['index.html','zh-CN'],['tw/index.html','zh-TW'],['en/index.html','en'],['bo/index.html','bo']]) {
 	const html = read(file);
 	assert.ok(html.includes(`<html lang="${language}">`), `${file} language`);
-	for (const id of ['basisLabel','settingsButton','languageSelect','themeButton','selectedDay','selectedDayContent','nextSpecialDay','calendarWorkspace','annualPanel','annualYear','annualRoutine','reversePanel','reverseResults','aboutPanel','settingsDialog','dateDiscrepancy']) {
+	for (const id of ['basisLabel','todayGregorian','monthSpan','haircutToggle','languageSelect','themeButton','selectedDay','selectedDayContent','nextSpecialDay','calendarWorkspace','annualPanel','annualYear','annualRoutine','reversePanel','reverseResults','aboutPanel','settingsDialog','dateDiscrepancy']) {
 		assert.ok(html.includes(`id="${id}"`), `${file} missing ${id}`);
 	}
 	assert.ok(html.includes(`v=${ASSET_VERSION}`));
 	assert.ok(!html.includes('class="hero-context"'), `${file} should not give date-basis metadata a full-width hero row`);
 	assert.ok(!html.includes('class="hero-copy"'), `${file} should not repeat a visible page title above the primary cards`);
 	assert.ok(html.includes('<h1 id="pageTitle" class="sr-only">'), `${file} should retain an accessible page heading`);
-	assert.ok(html.includes(`id="settingsButton" class="icon-button settings-button" type="button" aria-label="`), `${file} should give the icon-only settings button an accessible name`);
+	assert.ok(html.includes('id="basisLabel" class="basis-trigger" type="button" aria-haspopup="dialog" data-open-settings'), `${file} should open the date-basis settings from the label beside today’s date (D032)`);
+	assert.ok(!html.includes('id="settingsButton"'), `${file} should not repeat the date-basis entry as a header icon (D032)`);
 	assert.ok(!html.includes('class="install-card"'), `${file} should keep the install entry in the footer instead of a promotional block`);
 	assert.ok(!html.includes('id="reverseYear"') && !html.includes('id="reverseLeap"') && !html.includes('type="submit"'), `${file} reverse lookup should answer on change without year, leap or submit controls`);
 	assert.ok(html.includes('<dl class="about-list">') && html.includes('data-open-settings'), `${file} method notes should be short labelled items with a link to the date basis`);
 	assert.ok(!html.includes('href="/widget/"'), `${file} should not link the redundant widget page`);
 	assert.ok(html.includes('<dialog id="installDialog"') && html.includes('id="installSteps"'), `${file} should guide installation where the browser has no install prompt`);
-	assert.ok(html.indexOf('id="basisLabel"') < html.indexOf('id="settingsButton"'), `${file} should show date basis before settings`);
-	assert.ok(html.indexOf('id="settingsButton"') < html.indexOf('id="languageSelect"'), `${file} should show settings before language`);
+	assert.ok(html.indexOf('id="selectedDay"') < html.indexOf('id="basisLabel"') && html.indexOf('id="basisLabel"') < html.indexOf('id="selectedDayContent"'), `${file} should show the date basis on today’s date line`);
 	assert.ok(html.indexOf('id="languageSelect"') < html.indexOf('id="themeButton"'), `${file} should show language before theme`);
 	assert.ok(html.indexOf('id="dateDiscrepancy"') > html.indexOf('id="settingsDialog"'), `${file} should keep the detailed date discrepancy inside settings`);
 	assert.ok(html.includes('<dialog id="detailDialog"'), `${file} should use the native modal dialog`);
@@ -178,11 +178,11 @@ for (const route of ['en', 'bo']) {
 
 const style = read('css/style.css');
 assert.ok(style.includes(':root:not([data-theme])'), 'System dark mode should have a CSS-only first-paint fallback');
-assert.ok(style.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'), 'All three tool tabs should fit in the narrow mobile layout');
+assert.ok(style.includes('.tool-item { border-bottom: 1px solid var(--line); }') && read('index.html').includes('<div class="tool-item"><button class="tool-tab" id="reverseTab"'), 'Each low-frequency tool should be a titled row that opens beneath itself (D032)');
 assert.ok(style.includes('.site-shell { width: min(1000px, calc(100% - 32px));'), 'Desktop content should stay within a readable 1000px canvas');
-assert.ok(style.includes('.header-basis-status { display: none; }'), 'Mobile should hide the compact date-basis status');
+assert.ok(!style.includes('.header-basis-status'), 'The date basis sits beside today’s date, not in the header (D032)');
 assert.ok(style.includes('.calendar-table td { height: 58px;'), 'Mobile calendar cells should stay compact enough for first-screen scanning');
-assert.ok(style.includes('.calendar-toolbar { min-height: 54px;'), 'Mobile month controls should remain on a compact row');
+assert.ok(style.includes('.calendar-toolbar { align-items: center; gap: 6px; padding-bottom: 6px; }'), 'Mobile month controls should remain on a compact row');
 assert.ok(style.includes('.calendar-table td.selected[data-date] { box-shadow: inset 0 0 0 1.5px var(--ink); }'), 'The selected date should be a frame so it is not mistaken for another today');
 assert.ok(!/td\.today\[data-date\] \{[^}]*box-shadow/.test(style), 'Today is the circle and tint; the frame belongs to the selected date');
 assert.ok(app.includes('function markSelected(date)') && !app.includes('selectedCell'), 'The last opened date should stay marked after its detail closes');
@@ -192,7 +192,7 @@ assert.ok(app.includes("cell.setAttribute('aria-selected'"), 'Assistive technolo
 assert.ok(style.includes('.calendar-table td:last-child { border-right: 0; }'), 'Calendar cells should keep column rules so each day reads as one unit');
 assert.ok(style.includes('.cell-event:empty, .cell-markers:empty { display: none; }'), 'Empty calendar metadata should not reserve space');
 assert.ok(style.includes('-webkit-line-clamp: 1;'), 'Calendar event labels should stay on one line above their markers');
-assert.ok(app.includes('<span class="cell-meta"><span class="cell-event wide">'), 'Calendar event labels and markers should share one non-overlapping metadata region');
+assert.ok(app.includes('<span class="cell-events" aria-hidden="true">') && style.includes('.cell-events { position: absolute; left: 9px; right: 20px; bottom: 7px;'), 'Desktop event lines should sit at the foot of the cell, clear of the dates and the hair-cutting ring (D032)');
 assert.ok(app.includes('scanEvents(addDays(today, 1), addDays(today, 370))'), 'The next-observance card should not repeat today, which the summary card already shows');
 assert.ok(app.includes("if (workspace.getBoundingClientRect().top < 0) workspace.scrollIntoView("), 'Changing months should not scroll the summary cards out of view');
 assert.ok(app.includes("$('annualRoutine').checked ? state.annualEvents : state.annualEvents.filter(isAnnualEvent)"), 'The annual list should default to annual observances and eclipses, with monthly days opt-in');
@@ -267,7 +267,7 @@ for (const [file, name] of [['index.html', '藏历 Zangli'], ['tw/index.html', '
 assert.ok(read('tw/index.html').includes('<title>藏曆查詢｜今日藏曆、公曆藏曆對照表與殊勝日 - 藏曆 Zangli</title>') && read('tw/index.html').includes('content="今天藏曆幾號？') && read('index.html').includes('<title>藏历查询｜今日藏历、公历藏历对照表与殊胜日 - 藏历 Zangli</title>'), 'Chinese home titles should lead with 藏曆 and cover 今日藏曆 / 對照表 queries');
 assert.ok(read('tw/index.html').includes('<a id="footerTableLink" href="/tw/2026/">2026 藏曆對照表</a>') && !read('bo/index.html').includes('annualTableLink'), 'Home pages should link to the release year table, except the hidden Tibetan beta');
 assert.ok(app.includes('function updateFooterTableLink()') && app.includes('updateFooterTableLink();'), 'The footer year-table link should follow today’s year, not only the release year');
-assert.ok(app.includes(`zangli.haircut ? '<i class="haircut-marker"></i>' : ''`) && read('index.html').includes('<i class="legend-dot haircut-marker"></i>理发吉日') && read('tw/index.html').includes('理髮吉日</span></p>'), 'The month calendar should mark hair-cutting days and explain the mark in its legend');
+assert.ok(app.includes(`zangli.haircut ? '<i class="haircut-marker cell-haircut" aria-hidden="true"></i>' : ''`) && app.includes("readStorage('zangli-show-haircut', '0') === '1'") && read('index.html').includes('<button id="haircutToggle" class="haircut-toggle" type="button" aria-pressed="false"><i class="haircut-marker"></i>理发吉日</button>') && read('tw/index.html').includes('理髮吉日</button>'), 'Hair-cutting days should stay off the month grid until the legend toggle turns them on, and the choice should persist (D032)');
 assert.ok(['index.html', 'tw/index.html', 'en/index.html'].every(file => read(file).includes('<a href="mailto:hello@zangli.org" title="hello@zangli.org">')) && read('llms.txt').includes('hello@zangli.org'), 'Home pages and llms.txt should give the contact address');
 assert.ok(style.includes('.cell-markers i, .legend-dot, .cell-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }'), 'Calendar dots should print even when background graphics are off');
 assert.ok(app.includes('scanEvents(from, to).filter(event => event.date.getFullYear() === year)'), 'The annual list should stay inside its year when 31 December does not exist locally');
