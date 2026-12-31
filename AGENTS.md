@@ -19,7 +19,7 @@
 - 访问统计（D024、D026）：首页和年份页自动启用 GA4；不显示询问或同意入口，页脚只有一行使用说明。发布前必须关闭 GA4 增强型衡量，见 `docs/ANALYTICS.md`。
 - 品牌与全站审查（D027、D028）：页眉统一展示藏文乌金体「ལོ」朱红方印与 `zangli.org` 域名，浏览器标签页启用矢量 SVG 图标，PWA 拆分圆角 `any` 与铺满 `maskable` 图标；按 [2026-12-01 综合评审报告](docs/audits/PROJECT_REVIEW_2026-12-01.md)修复繁体词表、订阅 `.ics` 日月食标题、反查跨年与闰月缺日边界、跨午夜自动刷新及 `/zh-tw/` 301 / CSP 一致性。
 - 首页版面（D032）：今天与下一殊胜日是无卡片的左右两栏，日期口径写在“今天”一行（页眉没有齿轮）；月历是文武双线版框，桌面格内印记与事件名同行、最多两行；理发吉日默认不标，图例末尾的开关打开后才显示（存于 `zangli-show-haircut`）；三个低频工具是三行可展开的目录。
-- 资源版本：`20261220-1`（`scripts/release-config.js`）。
+- 资源版本：`20261230-1`（`scripts/release-config.js`）。
 - 日月食数据：全部 495 条与 NASA 目录逐条配对（`tests/fixtures/eclipse-nasa.json`），TD 相差不超过 1 秒。
 - 已验证视口：1440×900 与 390×844，日期摘要和完整月历均能进入首屏。
 - 当前技术：无框架原生 JavaScript、HTML、CSS、Service Worker；Node.js 只用于生成和测试。唯一的开发依赖是 Playwright（D029、D030），用于 PDF 制版和 `npm run test:e2e`。

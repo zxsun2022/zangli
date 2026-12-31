@@ -306,6 +306,7 @@
 **取舍：** GA4 自动使用统计 Cookie，原先拒绝的浏览器也会按新机制启动统计；此产品选择不等同于认定所有访客地区均不需要同意。网络拦截和离线仍导致样本缺失。
 
 - 2026-11-17 补充：页脚加一行小字（`scripts/analytics-note.js`）说明使用 Google Analytics 及其 Cookie、不发送查询日期或分享内容，并链接 Google 的 partner-sites 说明。不加按钮或询问。理由：Google Analytics 服务条款要求网站告知使用 GA 和 Cookie。
+- 2026-12-30 修复：GA 设置改为在 `js` 命令之前用 `set` 写入。Google 下发的 tag 会自行初始化并忽略页面的 `config`，此前每次打开多发一条 `page_view`，且带有原始日期地址，违反上面的“每文档一次页面浏览”和“URL 归并”。没有采用“加载期间禁用、稍后放开”的做法，因为它依赖执行时机。详见 [ANALYTICS.md](ANALYTICS.md)。
 
 ## D027：页眉域名与藏文乌金体印章图标体系（2026-12-01，已接受）
 
