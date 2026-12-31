@@ -37,9 +37,12 @@
 		window.dataLayer = [];
 		window.gtag = function () { window.dataLayer.push(arguments); };
 		window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+		// The served tag configures itself while handling 'js' and ignores the page's later 'config'.
+		// Settings must be set before 'js', or it sends its own page_view with the raw date URL.
+		const settings = { ...metadata, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false };
+		window.gtag('set', settings);
 		window.gtag('js', new Date());
-		window.gtag('set', metadata);
-		window.gtag('config', id, { ...metadata, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+		window.gtag('config', id, settings);
 		const script = document.createElement('script');
 		script.async = true;
 		script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;

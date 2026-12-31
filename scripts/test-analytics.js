@@ -12,6 +12,18 @@ function setup({ host = 'zangli.org', readyState = 'complete', offline = false, 
 	const events = () => Array.from(context.dataLayer || []).filter(x => x[0] === 'event');
 	return { context, scripts, listeners, events };
 }
+// Models the tag Google serves for this ID: it configures itself while handling 'js', from the values
+// 'set' so far, and ignores the page's own 'config'. Unless send_page_view is already false it sends a
+// page_view with the raw address. Returns every page_view that would reach Google.
+function pageViewsSent({ context }) {
+	const rawUrl = `https://zangli.org${context.location.pathname}`, set = {}, sent = [];
+	for (const [command, name, params] of Array.from(context.dataLayer, entry => Array.from(entry))) {
+		if (command === 'set') Object.assign(set, name);
+		if (command === 'js' && set.send_page_view !== false) sent.push(set.page_location || rawUrl);
+		if (command === 'event' && name === 'page_view') sent.push(params.page_location || set.page_location || rawUrl);
+	}
+	return sent;
+}
 const a = setup();
 assert.equal(a.scripts.length, 1, 'Production loads GA4 without a consent UI or user interaction');
 a.context.zangliTrack('calendar_export');
@@ -19,6 +31,7 @@ assert.equal(a.events().length, 0, 'Events before the tag is ready are not queue
 a.scripts[0].onload();
 a.listeners.online();
 assert.equal(a.events().length, 1, 'Repeated online events do not duplicate page view');
+assert.deepEqual(pageViewsSent(a), ['https://zangli.org/tw/'], 'The self-configuring tag adds no page view and never sees the date URL');
 const consent = a.context.dataLayer.find(x => x[0] === 'consent')[2];
 assert.equal(consent.analytics_storage, 'granted');
 for (const field of ['ad_storage', 'ad_user_data', 'ad_personalization']) assert.equal(consent[field], 'denied');
@@ -42,4 +55,4 @@ for (const file of ['index.html', 'tw/index.html', 'en/index.html', 'bo/index.ht
  assert.ok(html.includes('https://policies.google.com/technologies/partner-sites'), 'GA4 notice links to Google partner-sites policy in ' + file);
  assert.equal((html.match(/src="\/js\/analytics.js/g) || []).length, 1);
 }
-console.log('Analytics checks passed: automatic startup, single page view, advertising disabled, allowlist, sanitized metadata, production-only and offline recovery.');
+console.log('Analytics checks passed: automatic startup, single page view, advertising disabled, allowlist, sanitized metadata, no automatic page view from the tag, production-only and offline recovery.');
